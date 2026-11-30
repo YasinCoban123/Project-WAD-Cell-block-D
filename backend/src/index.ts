@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { AppDataSource } from "./data-source.js";
 import projectRouter from "./routes/project.routes.js";
 import machineRouter from "./routes/machine.routes.js";
+import { seedMachines } from "./seeds/machines.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +16,7 @@ const app = express();
 const PORT = 3000;
 
 await AppDataSource.initialize();
+await seedMachines();
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   console.log(`Request: ${req.method} ${req.url}`);

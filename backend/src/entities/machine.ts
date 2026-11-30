@@ -1,5 +1,9 @@
 import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
+export enum MachineStatus {
+  InService = "In service",
+  OutOfService = "Out of service",
+}
 @Entity()
 export class Machine {
   @PrimaryGeneratedColumn()
