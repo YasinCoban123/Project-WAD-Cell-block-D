@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from "typeorm";
+import type { User } from "./user.js";
 
 @Entity()
 export class Project {
@@ -22,4 +23,7 @@ export class Project {
 
   @Column({ type: "text" })
   status!: "active" | "published";
+
+  @ManyToOne("User", "projects")
+  user!: User
 }
