@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import { AppDataSource } from "../data-source.js";
-import { Machine } from "../entities/machine.js";
+import { Machine } from "../models/machine.js";
 
 const router = Router();
 

@@ -1,5 +1,5 @@
 import { AppDataSource } from "../data-source.js";
-import { Machine, MachineStatus } from "../entities/machine.js";
+import { Machine, MachineStatus } from "../models/machine.js";
 
 export const initialMachines = [
   {
