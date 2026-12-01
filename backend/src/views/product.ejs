@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <% if (product) {%>
+  <h1>Product: <%=product.id%><br></h1>
+    <%=product.name%><br>
+      <%=product.description%><br>
+        <%=product.price%><br>
+        <% if (product.category) {%>
+          <%=product.category.name%><br>
+          <%}%>
+          <a href ="/shop/products">Delete the product</a>
+            <%} else {%>
+              <h1>Product not found</h1>
+                <%}%>
+                <a href ="/shop/products">Back to all products</a>
+</body>
+</html>

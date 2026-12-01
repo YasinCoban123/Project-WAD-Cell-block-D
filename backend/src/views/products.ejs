@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products</title>
+</head>
+<body>  
+    <% products.forEach(product => { %>
+    <div style="border: 1px solid black; padding: 0.4rem;">
+      <a href="/shop/product/<%=product.id%>">
+      <strong><%= product.name %></strong><br></a>
+      <%= product.description %><br>
+      $<%= product.price %><br>
+      <% if (product.category) {%>
+        <%=product.category.name%>
+        <%}%>
+    </div>
+    <% }) %>
+  <linkie>
+    <a href="/shop/add-product">Voeg product toe</a>
+  </linkie>
+</body>
+
+</html>

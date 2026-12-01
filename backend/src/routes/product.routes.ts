@@ -1,17 +1,17 @@
 import express from "express";
-import type { Request, Response } from 'express';
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {showAddProductsPage, showProducts, handleddProductPage, ShowSingleProduct} from "../controllers/product.controller.js"
 
-const productrouter = express.Router();
+const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-productrouter.get("/products", (req: Request, res: Response) => {
- res.sendFile(path.join(__dirname, "..", "views", "products.html"))
-});
-productrouter.get("/add-product", (req: Request, res: Response) => {
- res.sendFile(path.join(__dirname, "..", "views", "add-product.html"))
-});
+router.get("/products", showProducts);
+router.get("/add-product", showAddProductsPage);
+router.post("/add-product", handleddProductPage);
+router.get("/product/:id", ShowSingleProduct);
 
-export default productrouter;
+
+
+export default router;
