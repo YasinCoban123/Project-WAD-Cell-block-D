@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useAuth } from '../composables/UseAuth'
 import { useRouter } from 'vue-router'
+import Navbar from '../components/Navbar.vue'
+import Footer from '../components/Footer.vue'
 
 const email = ref('')
 const password = ref('')
@@ -22,6 +24,8 @@ async function handleLogin() {
 }
 </script>
 <template>
+    <Navbar
+    />
   <div class="login-container">
     <h2>Login</h2>
     <form @submit.prevent="handleLogin()">
@@ -39,16 +43,23 @@ async function handleLogin() {
       {{ errorMessage }}
     </div>
   </div>
+    <Footer
+        />
 </template>
 
 <style scoped>
     .login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    top: 20vh;
     max-width: 400px;
     margin: 0 auto;
     padding: 2rem;
     border: 1px solid var(--color-border);
     border-radius: 8px;
-    background-color: var(--color-background);
+    background-color: rgb(251, 145, 31);
     }
   
   .error-message {

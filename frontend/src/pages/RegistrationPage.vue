@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import Navbar from '../components/Navbar.vue'
+import Footer from '../components/Footer.vue'
 
 const username = ref('')
 const email = ref('')
@@ -34,6 +36,8 @@ async function handleRegister() {
 }
 </script>
 <template>
+    <Navbar
+    />
   <div class="login-container">
     <h2>Register</h2>
     <form @submit.prevent="handleRegister()">
@@ -55,16 +59,23 @@ async function handleRegister() {
       {{ errorMessage }}
     </div>
   </div>
+    <Footer
+        />
 </template>
 
 <style scoped>
     .login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    top: 20vh;
     max-width: 400px;
     margin: 0 auto;
     padding: 2rem;
     border: 1px solid var(--color-border);
     border-radius: 8px;
-    background-color: var(--color-background);
+    background-color: rgb(251, 145, 31);
     }
 
   .error-message {
