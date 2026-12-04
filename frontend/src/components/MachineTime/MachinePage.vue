@@ -2,9 +2,9 @@
 import Navbar from "../Navbar.vue";
 import Footer from "../Footer.vue";
 import { useRoute } from "vue-router";
-import { useMachines } from "../../composibles/useMachines";
+import { useMachines } from "../../composables/useMachines.ts";
 import { computed } from "vue";
-import { useMachineSessions } from "../../composibles/useMachineSessions";
+import { useMachineSessions } from "../../composables/useMachineSessions.ts";
 import MachineDetails from "./MachineDetails.vue";
 import SessionForm from "./SessionForm.vue";
 

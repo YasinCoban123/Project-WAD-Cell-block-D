@@ -2,8 +2,8 @@
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
 import OrderedMaterialCard from './OrderedMaterialCard.vue'
-import { useMaterials } from '../../composibles/useMaterials'
-import { useOrderedMaterials } from '../../composibles/useOrderedMaterials'
+import { useMaterials } from '../../composables/useMaterials.ts'
+import { useOrderedMaterials } from '../../composables/useOrderedMaterials.ts'
 
 const { materials } = useMaterials()
 const { orderedMaterials, deleteMaterial, updateMaterial } = useOrderedMaterials()
