@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import type { ProjectType } from '../../types/ProjectType';
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
-import { useProjects } from '../../composibles/useProjects';
+import { useProjects } from '../../composables/useProjects.ts';
 
 const { addProject } = useProjects();
 

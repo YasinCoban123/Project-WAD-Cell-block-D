@@ -2,7 +2,7 @@
 import MachineForm from "./MachineForm.vue";
 import Navbar from "../Navbar.vue";
 import Footer from "../Footer.vue";
-import { useMachines } from "../../composibles/useMachines";
+import { useMachines } from "../../composables/useMachines.ts";
 
 const { machines, handleAdd, changeMachineStatus, deleteMachine, MachineStatus } = useMachines();
 </script>
