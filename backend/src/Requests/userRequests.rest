@@ -1,0 +1,7 @@
+post http://localhost:3000/api/auth/login
+content-type: application/json
+
+{
+    "email": "benre@example.com",
+    "password": "boubloua"
+}
