@@ -1,24 +1,15 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import type { Tool } from '@/types/Tool.ts'
-import { defaultTools } from '../data/tools.ts'
+import { useTools } from '@/composables/UseTools.ts'
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
+import { onMounted } from 'vue';
 
+const {tools, initTools} = useTools();
 
+onMounted(() => {
+ initTools()
+})
 
-const tools = ref<Tool[]>(JSON.parse(localStorage.getItem('tools') || '[]'))
-
-if (tools.value.length == 0) {
-  tools.value = defaultTools
-}
-
-
-watch(
-  tools,
-  (value) => localStorage.setItem('tools', JSON.stringify(value)),
-  { deep: true, immediate: true },
-)
 </script>
 
 <template>
@@ -30,7 +21,7 @@ watch(
         <img class="img-tools" :src="tool.image" :alt="tool.name" />
         </router-link>
         <h2>{{ tool.name }}</h2>
-        <p>Conditie: {{ tool.Condition }}</p>
+        <p>Conditie: {{ tool.condition }}</p>
     </div>
     </div>
 
