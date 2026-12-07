@@ -5,12 +5,12 @@ import { Machine } from "../models/machine.js";
 
 const router = Router();
 
-router.get("/api/machines", async (req: Request, res: Response) => {
+router.get("/", async (req: Request, res: Response) => {
   const machines = await AppDataSource.getRepository(Machine).find();
   res.json(machines);
 });
 
-router.post("/api/machines", async (req: Request, res: Response) => {
+router.post("/", async (req: Request, res: Response) => {
   const name = req.body?.name;
 
   if (typeof name !== "string" || name.trim() === "") {

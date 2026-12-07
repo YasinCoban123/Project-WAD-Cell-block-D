@@ -4,7 +4,7 @@ import { loginUser, createNewUser } from "../controllers/api/auth.controller.js"
 
 const router = express.Router();
 
-router.post("/api/auth/login", loginUser);
-router.post("/api/auth/register", createNewUser)
+router.post("/login", loginUser);
+router.post("/register", createNewUser)
 
 export default router;

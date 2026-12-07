@@ -3,7 +3,7 @@ import { getProjects, createProject } from "../controllers/api/project.controlle
 
 const router = Router();
 
-router.get("/api/projects", getProjects);
-router.post("/api/projects", createProject);
+router.get("/", getProjects);
+router.post("/", createProject);
 
 export default router;
