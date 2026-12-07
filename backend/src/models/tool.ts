@@ -15,7 +15,7 @@ class Tool {
   @Column("text")
   condition!: string;
 
-  @Column("text")
+  @Column("text", {nullable: true})
   image!: string;
 
   @OneToMany("Loan", "tool")

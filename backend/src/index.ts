@@ -16,6 +16,7 @@ import toolRouter from "./routes/tool.routes.js";
 import { seedMachines } from "./seeds/machines.js";
 import authApiRouter from "./routes/auth.routes.js";
 import loanRouter from "./routes/loan.routes.js";
+import { seedTools } from './seeds/seedTools.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,6 +32,7 @@ AppDataSource.initialize()
   .then(async () => {
     console.log("Database connected");
     await seedMachines();
+    await seedTools();
 
     app.use((req: Request, res: Response, next: NextFunction) => {
       console.log(`Request: ${req.method} ${req.url}`);
