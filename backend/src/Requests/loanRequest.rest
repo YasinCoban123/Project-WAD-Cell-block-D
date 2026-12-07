@@ -1,0 +1,13 @@
+POST http://localhost:3000/api/loans
+Content-Type: application/json
+
+{ 
+    "userId": 1, 
+    "toolId": 1 
+}
+
+### Alle actieve leningen
+GET http://localhost:3000/api/loans
+
+### Teruggebracht
+PATCH http://localhost:3000/api/loans/1/return

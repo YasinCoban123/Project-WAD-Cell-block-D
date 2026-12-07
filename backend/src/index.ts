@@ -15,6 +15,7 @@ import machineRouter from "./routes/machine.routes.js";
 import toolRouter from "./routes/tool.routes.js";
 import { seedMachines } from "./seeds/machines.js";
 import authApiRouter from "./routes/auth.routes.js";
+import loanRouter from "./routes/loan.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +44,7 @@ AppDataSource.initialize()
     app.use("/api/machines", machineRouter);
     app.use("/api/tools", toolRouter);
     app.use("/api/auth", authApiRouter);
+    app.use("/api/loans", loanRouter);
 
     app.use((req: Request, res: Response) => {
       res.sendFile(path.join(__dirname, ".", "views", "404.html"));
