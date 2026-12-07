@@ -1,19 +1,24 @@
-import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
+import type { Loan } from "./loan.js";
 
 @Entity()
-export class Tool {
+class Tool {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ type: "text" })
+  @Column("text")
   name!: string;
 
-  @Column({ type: "text" })
+  @Column("text")
   description!: string;
 
-  @Column({ type: "text" })
-  Condition!: string;
+  @Column("text")
+  condition!: string;
 
-  @Column({ type: "text" })
+  @Column("text")
   image!: string;
+
+  @OneToMany("Loan", "tool")
+  loans!: Loan[];
 }
+export {Tool}
