@@ -4,19 +4,22 @@ import type { Tool } from "./tool.js";
 
 @Entity()
 class Loan {
-  @PrimaryGeneratedColumn()
-  id!: number;
+    @PrimaryGeneratedColumn()
+    id!: number;
 
-  @Column("datetime")
-  loanDate!: Date;
+    @Column("datetime")
+    loanDate!: Date;
 
-  @Column("datetime", { nullable: true })
-  returnDate?: Date | null;
+    @Column("datetime", { nullable: true })
+    returnDate?: Date | null;
 
-  @ManyToOne("User", "loans", { onDelete: "CASCADE" })
-  user!: User;
+    @ManyToOne("User", "loans", { onDelete: "CASCADE" })
+    user!: User;
 
-  @ManyToOne("Tool", "loans", { onDelete: "CASCADE" })
-  tool!: Tool;
+    @ManyToOne("Tool", "loans", { onDelete: "CASCADE" })
+    tool!: Tool;
+
+    @Column("text", { nullable: true })
+    conditionNote?: string | null;
 }
 export {Loan}

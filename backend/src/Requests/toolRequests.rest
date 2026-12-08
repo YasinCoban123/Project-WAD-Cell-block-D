@@ -7,7 +7,7 @@ Content-Type: application/json
     "password": "Amine123"
 }
 
-### Login and save token
+### User Account
 # @name login
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
@@ -18,9 +18,32 @@ Content-Type: application/json
 }
 ###
 @token = {{login.response.body.token}}
+
+### Admin Account
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+ "email": "AmineAdmin@gmail.com",
+ "password": "Amine123"
+}
+###
+@token = {{login.response.body.token}}
+
 ### Get all products with saved token
-GET http://localhost:3000/api/tools
+GET http://localhost:3000/api/tools/1
 Authorization: Bearer {{token}}
 
 
-###
+### Hamer als nieuwe tool aanmaken
+POST http://localhost:3000/api/tools
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Hammer",
+    "description": "A standard hammer for construction work",
+    "condition": "Good",
+    "image": "image"
+}

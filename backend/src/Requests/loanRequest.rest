@@ -3,11 +3,17 @@ Content-Type: application/json
 
 { 
     "userId": 1, 
-    "toolId": 1 
+    "toolId": 2 
 }
 
-### Alle actieve leningen
+### 
 GET http://localhost:3000/api/loans
 
-### Teruggebracht
-PATCH http://localhost:3000/api/loans/1/return
+###
+GET http://localhost:3000/api/loans?active=true
+
+###
+PATCH http://localhost:3000/api/loans/2/return
+Content-Type: application/json
+
+{ "conditionNote": "schuurmachine werkt goed" }

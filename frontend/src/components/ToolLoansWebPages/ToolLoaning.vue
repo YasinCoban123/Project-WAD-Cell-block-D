@@ -4,10 +4,11 @@ import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
 import { onMounted } from 'vue';
 
-const {tools, fetchTools} = useTools()
+const {tools, fetchTools, fetchActiveLoans, isInUse} = useTools()
 
 onMounted(() => {
   fetchTools()
+  fetchActiveLoans()
 })
 
 </script>
@@ -22,6 +23,8 @@ onMounted(() => {
         </router-link>
         <h2>{{ tool.name }}</h2>
         <p>Conditie: {{ tool.condition }}</p>
+        <p v-if="isInUse(tool.id)" class="in-use">In use</p>
+        <p v-else class="available">Available</p>
         
     </div>
     </div>
@@ -30,6 +33,10 @@ onMounted(() => {
 </template>
 
 <style>
+
+.in-use { color: red; }
+.available { color: green; }
+
 .img-tools {
   height:220px;
   width: 220px;

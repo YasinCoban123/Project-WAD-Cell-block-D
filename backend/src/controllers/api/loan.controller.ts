@@ -85,6 +85,7 @@ async function addLoan(req: Request, res: Response) {
 
 async function returnLoan(req: Request, res: Response) {
     const paramId = Number(req.params.id);
+    const { conditionNote } = req.body;
     if (isNaN(paramId)) {
         res.status(400).json({ message: "Bad request" });
         return;
@@ -101,6 +102,11 @@ async function returnLoan(req: Request, res: Response) {
         res.status(409).json({ message: "Loan already returned" });
         return;
     }
+    if (!conditionNote || conditionNote.trim() === "") {
+        res.status(400).json({ message: "Condition note is required" });
+        return;
+    }
+    loan.conditionNote = conditionNote;
     loan.returnDate = new Date();
     const savedLoan = await loanRepository.save(loan);
     res.json(savedLoan);

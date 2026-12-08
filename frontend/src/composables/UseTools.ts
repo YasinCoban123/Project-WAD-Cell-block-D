@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 
 import type { Tool } from '../types/Tool'
+import type { Loan } from '@/types/Loan'
 import { useAPI } from './UseAPI'
 
 export const loading = ref(false)
@@ -9,6 +10,7 @@ export const error = ref<string | null>(null)
 const tools = ref<Tool[]>([])
 const lastSaved = ref<string | null>(null)
 const tool = ref<Tool | null>(null)
+const activeLoans = ref<Loan[]>([])
 
 
 export function useTools() {
@@ -48,7 +50,7 @@ export function useTools() {
         error.value = err instanceof Error ? err.message : 'An unknown error occurred'
     } finally {
         loading.value = false
-    }
+        }
     }
 
     async function fetchTool(id: number) {
@@ -61,7 +63,26 @@ export function useTools() {
         error.value = err instanceof Error ? err.message : 'An unknown error occurred'
     } finally {
         loading.value = false
+        }
     }
+
+    // dit haalt alle 
+    async function fetchActiveLoans() {
+    try {
+      activeLoans.value = await request<Loan[]>('/api/loans?active=true')
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : 'An unknown error occurred'
+    }
+  }
+
+  // pure functie gemaakt om te checken of een tool momenteel wordt uitgeleend
+  function isInUse(toolId: number): boolean {
+    for (const loan of activeLoans.value) {
+      if (loan.tool.id === toolId) {
+        return true
+      }
+    }
+    return false
   }
 
 //   async function initTools() {
@@ -85,7 +106,9 @@ export function useTools() {
     deleteTool,
     clearAll,
     fetchTools,
-    fetchTool
+    fetchTool,
+    fetchActiveLoans,
+    isInUse,
     // initTools,
   }
 }

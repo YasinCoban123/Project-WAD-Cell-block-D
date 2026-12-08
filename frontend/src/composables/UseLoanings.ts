@@ -1,56 +1,39 @@
-import { ref, watch } from 'vue'
-
+import { ref } from 'vue'
 import type { Loan } from '../types/Loan'
+import { useAPI } from './UseAPI'
 
-const loans = ref<Loan[]>(JSON.parse(localStorage.getItem('loans') || '[]'))
-
-watch(loans, (latest) => {
-  localStorage.setItem('loans', JSON.stringify(latest))
-}, { deep: true })
+const loans = ref<Loan[]>([])
+const error = ref<string | null>(null)
 
 export function useLoanings() {
+  const { request } = useAPI()
 
-  function addLoan(toolId: number, member: string, startDate: string, endDate: string) {
-    const busyLoan = loans.value.find((loan) => loan.ToolID === toolId && !loan.Returned)
-    if (busyLoan) return
-
-    loans.value.push({
-      id: Date.now(),
-      ToolID: toolId,
-      member,
-      StartDate: startDate,
-      EndDate: endDate,
-      ConditionNote: '',
-      Returned: false,
-    })
-  }
-
-  function updateLoan(editingloan: Loan) {
-    const loan = loans.value.find((item) => item.id === editingloan.id)
-    if (loan) {
-      loan.member = editingloan.member
-      loan.StartDate = editingloan.StartDate
-      loan.EndDate = editingloan.EndDate
+  async function addLoan(userId: number, toolId: number) {
+    error.value = null
+    try {
+      const saved = await request<Loan>('/api/loans', {
+        method: 'POST',
+        body: JSON.stringify({ userId, toolId }),
+      })
+      loans.value.push(saved)
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : 'An unknown error occurred'
     }
   }
 
-  function returnLoan(id: number, conditionNote: string) {
-    const loan = loans.value.find((item) => item.id === id)
-    if (loan) {
-      loan.Returned = true
-      loan.ConditionNote = conditionNote
+  async function returnLoan(id: number, conditionNote: string) {
+    error.value = null
+    try {
+      const updated = await request<Loan>(`/api/loans/${id}/return`, {
+        method: 'PATCH',
+        body: JSON.stringify({ conditionNote }),
+      })
+      const index = loans.value.findIndex((l) => l.id === id)
+      if (index !== -1) loans.value[index] = updated
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : 'An unknown error occurred'
     }
   }
 
-  function deleteLoan(id: number) {
-    loans.value = loans.value.filter((loan) => loan.id !== id)
-  }
-
-  return {
-    loans,
-    addLoan,
-    updateLoan,
-    returnLoan,
-    deleteLoan,
-  }
+  return { loans, error, addLoan, returnLoan }
 }

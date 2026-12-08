@@ -1,6 +1,8 @@
+import type { Tool } from "./Tool"
+
 export interface Loan {
   id: number
-  ToolID: number
+  tool: Tool
   member: string
   StartDate: string
   EndDate: string
