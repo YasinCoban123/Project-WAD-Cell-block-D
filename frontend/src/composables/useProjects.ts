@@ -1,55 +1,56 @@
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import type { ProjectType } from '../types/ProjectType'; 
 
-const projects = ref<ProjectType[]>(
-  JSON.parse(localStorage.getItem('projects') || '[]')
-);
-watch(
-  projects,
-  (newProjects) => {
-    localStorage.setItem('projects', JSON.stringify(newProjects));
-  },
-  { deep: true }
-);
+const API_URL = 'http://localhost:3000/api/projects';
 
+const projects = ref<ProjectType[]>([]);
 const editingProject = ref<ProjectType | null>(null);
 
 export function useProjects() {
-  watch(
-    projects,
-    (newProjects) => {
-      localStorage.setItem('projects', JSON.stringify(newProjects));
-    },
-    { deep: true }
-  );
-
-const addProject = (projectData: Omit<ProjectType, 'id'>) => {
-    const newProject: ProjectType = {
-      id: Date.now(),
-      ...projectData,
-    };
-
-    projects.value.push(newProject);
-    console.log('Submitted Project:', newProject);
+  const fetchProjects = async () => {
+    const response = await fetch(API_URL);
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+    projects.value = await response.json();
   };
-  watch(projects, (v) => localStorage.setItem('projects', JSON.stringify(v)), { deep: true })
 
+  const addProject = async (projectData: Omit<ProjectType, 'id'>) => {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(projectData),
+    });
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+    const saved = await response.json();
+    projects.value.push(saved);
+  };
 
-const deleteProjects = (id: number) => {
+const deleteProjects = async (id: number) => {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
   projects.value = projects.value.filter(p => p.id !== id)
 }
 
-const updateProjects = (project: ProjectType) => {
-  const index = projects.value.findIndex(p => p.id === project.id)
+const updateProjects = async (project: ProjectType) => {
+  const response = await fetch(`${API_URL}/${project.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(project),
+  });
+  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  const updated = await response.json();
+  const index = projects.value.findIndex(p => p.id === project.id);
   if (index !== -1) {
-    projects.value[index] = project
+    projects.value[index] = updated;
   }
 }
 
-const handleUpdate = (project: ProjectType) => {
-  updateProjects(project)
+const handleUpdate = async (project: ProjectType) => {
+  await updateProjects(project)
   cancelEdit()
 }
+
 
 const startEditing = (project: ProjectType) => {
   editingProject.value = { ...project }
@@ -61,6 +62,7 @@ const cancelEdit = () => {
   return {
     projects,
     editingProject,
+    fetchProjects,
     addProject,
     deleteProjects,
     updateProjects,
