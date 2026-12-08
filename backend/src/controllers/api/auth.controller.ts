@@ -24,15 +24,14 @@ async function loginUser(req: Request, res: Response) {
         return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    // TODO: Generate the JWT and send it back
     const token = jwt.sign(
-    { 
-        id: user.id, 
-        role: user.role 
-    }, 
-    "my_temporary_secret_123", // Using a hardcoded secret for now
-    { expiresIn: '1h' }
-);
+        { 
+            id: user.id,    
+            role: user.role
+        }, 
+        process.env.JWT_SECRET as string,
+        { expiresIn: '1h' }
+    );
 
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
 
@@ -52,7 +51,6 @@ async function createNewUser(req: Request, res: Response) {
     if (!username || !email || !password) {
         return res.status(400).json({ message: "all fields are required." });
     }
-
 
     const password_hash = await hashPassword(password)
 

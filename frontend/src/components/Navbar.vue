@@ -14,9 +14,7 @@
         <li><router-link to="/tools">Tools</router-link></li>
         <li><router-link to="/MachineTime">Machines</router-link></li>
         <li><router-link to="/WorkAt">Work at Blok D</router-link></li>
-        <li><router-link to="/login">Login</router-link></li>
-        <li><router-link to="/register">Register</router-link></li>
-
+        <AuthLinks />
       </ul>
     </div>
   </nav>
