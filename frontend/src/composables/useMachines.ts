@@ -166,10 +166,6 @@ async function fetchMachines() {
   }
 }
 
-async function initMachines() {
-  await fetchMachines();
-}
-
 export function useMachines() {
   return {
     machines,
@@ -178,6 +174,6 @@ export function useMachines() {
     deleteMachine,
     MachineStatus,
     getMachine,
-    initMachines,
+    fetchMachines,
   };
 }

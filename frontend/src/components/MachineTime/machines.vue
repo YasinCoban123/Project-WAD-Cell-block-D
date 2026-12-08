@@ -5,10 +5,10 @@ import Footer from "../Footer.vue";
 import { useMachines } from "../../composables/useMachines.ts";
 import { onMounted } from "vue";
 
-const { machines, handleAdd, changeMachineStatus, deleteMachine, MachineStatus, initMachines } =
+const { machines, handleAdd, changeMachineStatus, deleteMachine, MachineStatus, fetchMachines } =
   useMachines();
 
-onMounted(initMachines);
+onMounted(fetchMachines);
 </script>
 
 <template>
