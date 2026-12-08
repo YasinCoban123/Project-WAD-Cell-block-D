@@ -4,4 +4,5 @@ export interface Tool {
   description: string
   condition: string
   image?: string
+  inUse?: boolean
 }

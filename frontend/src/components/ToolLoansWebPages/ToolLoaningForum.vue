@@ -95,7 +95,7 @@ function cancelEdit() {
 
     <div id="second-product-sect">
       <h1>{{ tool.name }}</h1>
-      <h2>Conditie: {{ tool.Condition }}</h2>
+      <h2>Conditie: {{ tool.condition }}</h2>
       <p v-if="activeLoan">Uitgeleend aan: {{ activeLoan.member }}</p>
       <p>{{ tool.description }}</p>
 

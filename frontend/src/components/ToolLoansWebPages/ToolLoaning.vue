@@ -22,6 +22,7 @@ onMounted(() => {
         </router-link>
         <h2>{{ tool.name }}</h2>
         <p>Conditie: {{ tool.condition }}</p>
+        
     </div>
     </div>
 
