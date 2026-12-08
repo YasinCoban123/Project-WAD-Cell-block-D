@@ -1,6 +1,6 @@
 <script setup lang ="ts">
 
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import type { ProjectType } from '../../types/ProjectType';
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
@@ -15,8 +15,10 @@ const {
   handleUpdate, 
   startEditing, 
   cancelEdit,
+  fetchProjects,
 } = useProjects();
 
+onMounted(fetchProjects)
 
 
 </script>
@@ -40,7 +42,7 @@ const {
               <h3>{{ project.name }}</h3>
               <p>{{ project.description }}</p>
               <a :href="project.webAddress" target="_blank">{{ project.webAddress }}</a>
-              <button @click="startEditing(project)">Edit</button>
+              <button v-if="project.status === 'active'" @click="startEditing(project)">Edit</button>
               <button @click="deleteProjects(project.id)">Delete</button>
           </template>
           </div>

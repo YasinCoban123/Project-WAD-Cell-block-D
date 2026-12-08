@@ -1,10 +1,24 @@
 <script setup lang ="ts">
 import { ref } from 'vue';
 import type { ProjectType } from '../../types/ProjectType';
+import { useProjects } from '../../composables/useProjects.ts';
+import { onMounted } from 'vue';
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
 
-const projects = ref<ProjectType[]>(JSON.parse(localStorage.getItem('projects') || '[]'));
+const {
+  projects,
+  editingProject,
+  deleteProjects,
+  updateProjects,
+  handleUpdate, 
+  startEditing, 
+  cancelEdit,
+  fetchProjects,
+} = useProjects();
+
+onMounted(fetchProjects)
+
 </script>
 
 <template>
