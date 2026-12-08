@@ -4,10 +4,10 @@ import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
 import { onMounted } from 'vue';
 
-const {tools, initTools} = useTools();
+const {tools, fetchTools} = useTools()
 
 onMounted(() => {
- initTools()
+  fetchTools()
 })
 
 </script>

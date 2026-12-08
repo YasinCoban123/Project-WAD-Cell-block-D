@@ -1,19 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useLoanings } from '@/composables/UseLoanings.ts'
-import type { Tool } from '@/types/Tool.ts'
 import type { Loan } from '@/types/Loan.ts'
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
+import { useTools } from '@/composables/UseTools.ts'
 
 const route = useRoute()
 
-const tools: Tool[] = JSON.parse(localStorage.getItem('tools') || '[]')
+const { tool, fetchTool } = useTools()
 
-const tool = computed(() =>
-  tools.find((t) => String(t.id) === String(route.params.id)),
-)
+onMounted(() => fetchTool(Number(route.params.id)))
 
 const editingLoan = ref<Loan | null>(null)
 const returningId = ref<number | null>(null)

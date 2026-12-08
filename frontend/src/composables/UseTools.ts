@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import type { Tool } from '../types/Tool'
 import { useAPI } from './UseAPI'
@@ -6,13 +6,10 @@ import { useAPI } from './UseAPI'
 export const loading = ref(false)
 export const error = ref<string | null>(null)
 
-const tools = ref<Tool[]>(JSON.parse(localStorage.getItem('tools') || '[]'))
+const tools = ref<Tool[]>([])
 const lastSaved = ref<string | null>(null)
+const tool = ref<Tool | null>(null)
 
-watch(tools, (latest) => {
-  localStorage.setItem('tools', JSON.stringify(latest))
-  lastSaved.value = new Date().toLocaleTimeString()
-}, { deep: true })
 
 export function useTools() {
   const { request } = useAPI()
@@ -41,30 +38,44 @@ export function useTools() {
     tools.value = tools.value.filter((tool) => tool.id !== id)
   }
 
-  async function fetchTools() {
+    async function fetchTools() {
     if (loading.value) return
     loading.value = true
     error.value = null
     try {
-      tools.value = await request<Tool[]>('/api/tools')
+        tools.value = await request<Tool[]>('/api/tools')
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'An unknown error occurred'
+        error.value = err instanceof Error ? err.message : 'An unknown error occurred'
     } finally {
-      loading.value = false
+        loading.value = false
+    }
+    }
+
+    async function fetchTool(id: number) {
+    loading.value = true
+    error.value = null
+    tool.value = null
+    try {
+        tool.value = await request<Tool>(`/api/tools/${id}`)
+    } catch (err) {
+        error.value = err instanceof Error ? err.message : 'An unknown error occurred'
+    } finally {
+        loading.value = false
     }
   }
 
-  async function initTools() {
-    if (localStorage.getItem('tools') === null) {
-      await fetchTools()
-    }
-  }
+//   async function initTools() {
+//     if (localStorage.getItem('tools') === null) {
+//       await fetchTools()
+//     }
+//   }
 
   function clearAll() {
     tools.value = []
   }
 
   return {
+    tool,
     tools,
     toolCount,
     lastSaved,
@@ -74,6 +85,7 @@ export function useTools() {
     deleteTool,
     clearAll,
     fetchTools,
-    initTools,
+    fetchTool
+    // initTools,
   }
 }
