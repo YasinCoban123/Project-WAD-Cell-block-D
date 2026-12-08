@@ -20,7 +20,7 @@ export function useProjects() {
       body: JSON.stringify(projectData),
     });
     if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-    const saved = await response.json();
+      const saved = await response.json();
     projects.value.push(saved);
   };
 
