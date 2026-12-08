@@ -3,8 +3,34 @@ import MachineForm from "./MachineForm.vue";
 import Navbar from "../Navbar.vue";
 import Footer from "../Footer.vue";
 import { useMachines } from "../../composables/useMachines.ts";
+import { onMounted } from "vue";
 
 const { machines, handleAdd, changeMachineStatus, deleteMachine, MachineStatus } = useMachines();
+
+onMounted(async () => {
+  try {
+    const response = await fetch("http://localhost:3000/api/machines");
+
+    if (!response.ok) {
+      throw new Error(`Could not load machines: ${response.status}`);
+    }
+
+    type MachineCard = (typeof machines.value)[number];
+    const machinesFromApi: Omit<MachineCard, "image">[] = await response.json();
+
+    const serverIds = new Set(machinesFromApi.map((machine) => machine.id));
+    const localMachines = machines.value.filter((machine) => !serverIds.has(machine.id));
+
+    const machinesWithImages = machinesFromApi.map((machine) => {
+      const match = machines.value.find((item) => item.id === machine.id);
+      return { ...machine, image: match?.image ?? "" };
+    });
+
+    machines.value = [...machinesWithImages, ...localMachines];
+  } catch (error) {
+    console.error("Could not load machines:", error);
+  }
+});
 </script>
 
 <template>
