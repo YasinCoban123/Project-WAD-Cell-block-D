@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
 import type { Project } from "./project.js";
+import type { Loan } from "./loan.js";
 
 @Entity()
 class User {
@@ -21,6 +22,9 @@ class User {
 
     @OneToMany("Project", "user")
     projects!: Project[];
+
+    @OneToMany("Loan", "user")
+    loans!: Loan[];
 
     constructor(name: string, email:string, password_hash :string, role:string){
         this.name = name;

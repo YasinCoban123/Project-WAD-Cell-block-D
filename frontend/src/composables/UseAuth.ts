@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue'
+
 const token = ref(localStorage.getItem('auth_token') || '')
 const userRole = ref(localStorage.getItem('user_role') || '')
 
@@ -35,5 +36,5 @@ export function useAuth() {
         localStorage.removeItem('auth_token')
         localStorage.removeItem('user_role')
     }
-    return { isLoggedIn, isAdmin, login, logout }
+    return { token, isLoggedIn, isAdmin, login, logout }
 }
