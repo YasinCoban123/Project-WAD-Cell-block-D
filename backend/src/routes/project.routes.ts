@@ -1,9 +1,11 @@
 import { Router } from "express";
-import { getProjects, createProject } from "../controllers/api/project.controller.js";
+import { getProjects, createProject, updateProject, deleteProject } from "../controllers/api/project.controller.js";
 
 const router = Router();
 
 router.get("/", getProjects);
 router.post("/", createProject);
+router.put("/:id", updateProject);
+router.delete("/:id", deleteProject);
 
 export default router;
