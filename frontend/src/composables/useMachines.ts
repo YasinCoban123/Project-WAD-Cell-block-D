@@ -94,25 +94,41 @@ watch(
   { deep: true },
 );
 function handleAdd(name: string, type: string, image: File | null) {
+  async function saveMachine(imageData: string | null) {
+    try {
+      const response = await fetch("http://localhost:3000/api/machines", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          type,
+          status: MachineStatus.InService,
+          image: imageData,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Could not add machine: ${response.status}`);
+      }
+
+      const savedMachine = await response.json();
+      machines.value.push({ ...savedMachine, image: savedMachine.image ?? "" });
+    } catch (error) {
+      console.error(error);
+      alert("Could not add the machine.");
+    }
+  }
+
   if (image === null) {
-    alert("Choose an image first");
+    void saveMachine(null);
     return;
   }
 
   const reader = new FileReader();
-
   reader.onload = () => {
-    const imageUrl = reader.result as string;
-
-    machines.value.push({
-      id: Date.now(),
-      name: name,
-      type: type,
-      image: imageUrl,
-      status: MachineStatus.InService,
-    });
+    void saveMachine(String(reader.result));
   };
-
+  reader.onerror = () => alert("Could not read the image.");
   reader.readAsDataURL(image);
 }
 function changeMachineStatus(id: number) {
@@ -150,14 +166,15 @@ async function fetchMachines() {
     }
 
     type MachineCard = (typeof machines.value)[number];
-    const machinesFromApi: Omit<MachineCard, "image">[] = await response.json();
-
+    const machinesFromApi: (Omit<MachineCard, "image"> & {
+      image: string | null;
+    })[] = await response.json();
     const serverIds = new Set(machinesFromApi.map((machine) => machine.id));
     const localMachines = machines.value.filter((machine) => !serverIds.has(machine.id));
 
     const machinesWithImages = machinesFromApi.map((machine) => {
       const match = machines.value.find((item) => item.id === machine.id);
-      return { ...machine, image: match?.image ?? "" };
+      return { ...machine, image: machine.image ?? match?.image ?? "" };
     });
 
     machines.value = [...machinesWithImages, ...localMachines];

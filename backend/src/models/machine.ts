@@ -17,4 +17,7 @@ export class Machine {
 
   @Column({ type: "text" })
   status!: string;
+
+  @Column({ type: "text", nullable: true })
+  image!: string | null;
 }

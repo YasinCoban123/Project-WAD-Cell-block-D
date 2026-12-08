@@ -28,10 +28,20 @@ router.post("/", async (req: Request, res: Response) => {
   }
   const repo = AppDataSource.getRepository(Machine);
 
+  const image = req.body?.image;
+
+  if (
+    image != null &&
+    (typeof image !== "string" ||
+      !/^data:image\/(?:jpeg|png|webp|gif);base64,/.test(image))
+  ) {
+    return res.status(400).json({ error: "Unsupported machine image." });
+  }
   const machine = repo.create({
     name: name.trim(),
     type: type.trim(),
     status,
+    image: image ?? null,
   });
   const saved = await repo.save(machine);
   return res.status(201).json(saved);
