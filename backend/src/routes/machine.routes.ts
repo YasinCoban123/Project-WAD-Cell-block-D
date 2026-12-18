@@ -37,4 +37,27 @@ router.post("/", async (req: Request, res: Response) => {
   return res.status(201).json(saved);
 });
 
+router.patch("/:id", async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const status = req.body?.status;
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({ error: "Invalid machine ID." });
+  }
+  if (status !== "In service" && status !== "Out of service") {
+    return res.status(400).json({ error: "Invalid machine status." });
+  }
+
+  const repo = AppDataSource.getRepository(Machine);
+  const machine = await repo.findOneBy({ id });
+
+  if (!machine) {
+    return res.status(404).json({ error: "Machine not found." });
+  }
+
+  machine.status = status;
+  const savedMachine = await repo.save(machine);
+  return res.status(200).json(savedMachine);
+});
+
 export default router;
