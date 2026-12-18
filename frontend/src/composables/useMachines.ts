@@ -7,6 +7,7 @@ import pixelImage from "../assets/img/Pixel.jpg";
 import boltImage from "../assets/img/Bolt.jpg";
 import echoImage from "../assets/img/Echo.jpg";
 import stitchImage from "../assets/img/Stitch.png";
+import { useAPI } from "./UseAPI";
 
 enum MachineStatus {
   InService = "In service",
@@ -80,6 +81,7 @@ const machines = ref([
     status: MachineStatus.InService,
   },
 ]);
+
 const savedMachines = localStorage.getItem("machines");
 
 if (savedMachines !== null) {
@@ -93,6 +95,7 @@ watch(
   },
   { deep: true },
 );
+
 function handleAdd(name: string, type: string, image: File | null) {
   if (image === null) {
     alert("Choose an image first");
@@ -106,8 +109,8 @@ function handleAdd(name: string, type: string, image: File | null) {
 
     machines.value.push({
       id: Date.now(),
-      name: name,
-      type: type,
+      name,
+      type,
       image: imageUrl,
       status: MachineStatus.InService,
     });
@@ -115,58 +118,64 @@ function handleAdd(name: string, type: string, image: File | null) {
 
   reader.readAsDataURL(image);
 }
-function changeMachineStatus(id: number) {
-  const machine = machines.value.find((ma) => ma.id === id);
 
-  if (!machine) return;
-
-  if (machine.status === MachineStatus.InService) {
-    machine.status = MachineStatus.OutOfService;
-  } else {
-    machine.status = MachineStatus.InService;
-  }
-}
 function deleteMachine(id: number) {
   if (protectedMachineIds.includes(id)) {
     alert("This machine cannot be deleted. Change its status instead.");
     return;
   }
 
-  machines.value = machines.value.filter((machine) => {
-    return machine.id !== id;
-  });
+  machines.value = machines.value.filter((machine) => machine.id !== id);
 }
 
 function getMachine(id: number) {
   return machines.value.find((machine) => machine.id === id);
 }
 
-async function fetchMachines() {
-  try {
-    const response = await fetch("http://localhost:3000/api/machines");
-
-    if (!response.ok) {
-      throw new Error(`Could not load machines: ${response.status}`);
-    }
-
-    type MachineCard = (typeof machines.value)[number];
-    const machinesFromApi: Omit<MachineCard, "image">[] = await response.json();
-
-    const serverIds = new Set(machinesFromApi.map((machine) => machine.id));
-    const localMachines = machines.value.filter((machine) => !serverIds.has(machine.id));
-
-    const machinesWithImages = machinesFromApi.map((machine) => {
-      const match = machines.value.find((item) => item.id === machine.id);
-      return { ...machine, image: match?.image ?? "" };
-    });
-
-    machines.value = [...machinesWithImages, ...localMachines];
-  } catch (error) {
-    console.error("Could not load machines:", error);
-  }
-}
-
 export function useMachines() {
+  const { request } = useAPI();
+
+  async function fetchMachines() {
+    try {
+      type MachineCard = (typeof machines.value)[number];
+      const machinesFromApi = await request<Omit<MachineCard, "image">[]>("/api/machines");
+
+      const serverIds = new Set(machinesFromApi.map((machine) => machine.id));
+      const localMachines = machines.value.filter((machine) => !serverIds.has(machine.id));
+
+      const machinesWithImages = machinesFromApi.map((machine) => {
+        const match = getMachine(machine.id);
+        return { ...machine, image: match?.image ?? "" };
+      });
+
+      machines.value = [...machinesWithImages, ...localMachines];
+    } catch (error) {
+      console.error("Could not load machines:", error);
+    }
+  }
+
+  async function changeMachineStatus(id: number) {
+    const machine = getMachine(id);
+    if (!machine) return;
+
+    const status =
+      machine.status === MachineStatus.InService
+        ? MachineStatus.OutOfService
+        : MachineStatus.InService;
+
+    try {
+      const updatedMachine = await request<{ status: MachineStatus }>(`/api/machines/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+
+      machine.status = updatedMachine.status;
+    } catch (error) {
+      console.error("Could not change machine status:", error);
+      alert("Could not change machine status.");
+    }
+  }
+
   return {
     machines,
     handleAdd,
