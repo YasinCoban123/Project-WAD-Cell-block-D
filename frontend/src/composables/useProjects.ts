@@ -1,50 +1,43 @@
 import { ref } from 'vue';
-import type { ProjectType } from '../types/ProjectType'; 
+import type { ProjectType } from '../types/ProjectType';
+import { useAPI } from './UseAPI';
 
-const API_URL = 'http://localhost:3000/api/projects';
+const API_PATH = '/api/projects';
 
 const projects = ref<ProjectType[]>([]);
 const editingProject = ref<ProjectType | null>(null);
 
 export function useProjects() {
+  const { request } = useAPI();
+
   const fetchProjects = async () => {
-    const response = await fetch(API_URL);
-    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-    projects.value = await response.json();
+    projects.value = await request<ProjectType[]>(API_PATH);
   };
 
   const addProject = async (projectData: Omit<ProjectType, 'id'>) => {
-    const response = await fetch(API_URL, {
+    const saved = await request<ProjectType>(API_PATH, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(projectData),
     });
-    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-      const saved = await response.json();
     projects.value.push(saved);
   };
 
-const deleteProjects = async (id: number) => {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: 'DELETE',
-  });
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-  projects.value = projects.value.filter(p => p.id !== id)
-}
-
-const updateProjects = async (project: ProjectType) => {
-  const response = await fetch(`${API_URL}/${project.id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(project),
-  });
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-  const updated = await response.json();
-  const index = projects.value.findIndex(p => p.id === project.id);
-  if (index !== -1) {
-    projects.value[index] = updated;
+  const deleteProjects = async (id: number) => {
+    await request(`${API_PATH}/${id}`, { method: 'DELETE' });
+    projects.value = projects.value.filter(p => p.id !== id)
   }
-}
+
+  const updateProjects = async (project: ProjectType) => {
+    const updated = await request<ProjectType>(`${API_PATH}/${project.id}`, {
+      method: 'PUT',
+      body: JSON.stringify(project),
+    });
+    const index = projects.value.findIndex(p => p.id === project.id);
+    if (index !== -1) {
+      projects.value[index] = updated;
+    }
+  }
+
 
 const handleUpdate = async (project: ProjectType) => {
   await updateProjects(project)
