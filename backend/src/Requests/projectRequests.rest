@@ -1,5 +1,5 @@
-GET http://localhost:3000/api/projects
-Content-Type: application/json
+# GET http://localhost:3000/api/projects
+# Content-Type: application/json
 
 # post  http://localhost:3000/api/projects
 # Content-Type: application/json
@@ -10,5 +10,38 @@ Content-Type: application/json
 #   "tools": ["boor", "hamer"],
 #   "webAddress": "https://test.com",
 #   "timePerTool": 2,
+#   "status": "active"
+# }
+### Login and save token
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+ "email": "test@test.nl",
+ "password": "test"
+}
+###
+@token = {{login.response.body.token}}
+
+POST http://localhost:3000/api/projects
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Met token",
+  "description": "Omschrijving",
+  "tools": ["boor", "hamer"],
+  "webAddress": "https://test.com",
+  "timePerTool": 2,
+  "status": "active"
+}
+
+# {
+#   "name": "Zonder token",
+#   "description": "x",
+#   "tools": ["boor"],
+#   "webAddress": "https://test.com",
+#   "timePerTool": 1,
 #   "status": "active"
 # }
