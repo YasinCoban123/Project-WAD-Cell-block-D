@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { AppDataSource } from "../../data-source.js";
 import { Project } from "../../models/project.js";
+import type { CreateProjectDto } from "../../dtos/createProjectDto.js";
+import { validateCreateProject } from "../../dtos/createProjectDto.js";
 
 export const getProjects = async (req: Request, res: Response) => {
   const projects = await AppDataSource.getRepository(Project).find();
@@ -8,8 +10,21 @@ export const getProjects = async (req: Request, res: Response) => {
 };
 
 export const createProject = async (req: Request, res: Response) => {
+  const validation = validateCreateProject(req.body);
+  if (!validation.isValid) {
+    return res.status(400).json({ errors: validation.errors });
+  }
+
+  const dto: CreateProjectDto = req.body;
   const data = AppDataSource.getRepository(Project);
-  const saved = await data.save(data.create(req.body));
+  const saved = await data.save(data.create({
+    name: dto.name,
+    description: dto.description,
+    tools: dto.tools,
+    webAddress: dto.webAddress,
+    timePerTool: dto.timePerTool,
+    status: dto.status,
+  }));
   res.status(201).json(saved);
 };
 
