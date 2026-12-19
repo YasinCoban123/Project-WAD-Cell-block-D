@@ -23,10 +23,11 @@ const resetForm = () => {
   timePerTool.value = 0;
   projectStatus.value = 'active';
 };
+const error = ref('');
 
-const submitProject = () => {
-  const newProject: ProjectType = {
-    id: Date.now(),
+const submitProject = async () => {
+  error.value = '';
+  const newProject: Omit<ProjectType, 'id'> = {
     name: projectName.value,
     description: projectDescription.value,
     tools: projectTools.value.split(',').map(tool => tool.trim()),
@@ -35,8 +36,12 @@ const submitProject = () => {
     status: projectStatus.value
   };
 
-  addProject(newProject);
-  resetForm();
+  try {
+    await addProject(newProject);
+    resetForm();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Something went wrong';
+  }
 };
 
 </script>
@@ -73,6 +78,7 @@ const submitProject = () => {
       </select><br><br>
 
       <input type="submit" value="Submit Project" >
+      <p v-if="error">{{ error }}</p>
       
 
 
