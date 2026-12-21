@@ -96,29 +96,6 @@ watch(
   { deep: true },
 );
 
-function handleAdd(name: string, type: string, image: File | null) {
-  if (image === null) {
-    alert("Choose an image first");
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    const imageUrl = reader.result as string;
-
-    machines.value.push({
-      id: Date.now(),
-      name,
-      type,
-      image: imageUrl,
-      status: MachineStatus.InService,
-    });
-  };
-
-  reader.readAsDataURL(image);
-}
-
 function deleteMachine(id: number) {
   if (protectedMachineIds.includes(id)) {
     alert("This machine cannot be deleted. Change its status instead.");
@@ -134,10 +111,9 @@ function getMachine(id: number) {
 
 export function useMachines() {
   const { request } = useAPI();
-
+  type MachineCard = (typeof machines.value)[number];
   async function fetchMachines() {
     try {
-      type MachineCard = (typeof machines.value)[number];
       const machinesFromApi = await request<Omit<MachineCard, "image">[]>("/api/machines");
 
       const serverIds = new Set(machinesFromApi.map((machine) => machine.id));
@@ -152,6 +128,35 @@ export function useMachines() {
     } catch (error) {
       console.error("Could not load machines:", error);
     }
+  }
+  function handleAdd(name: string, type: string, image: File | null) {
+    if (image === null) {
+      alert("Choose an image first");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = async () => {
+      const imageUrl = reader.result as string;
+
+      try {
+        const savedMachine = await request<Omit<MachineCard, "image">>("/api/machines", {
+          method: "POST",
+          body: JSON.stringify({
+            name,
+            type,
+            status: MachineStatus.InService,
+          }),
+        });
+        machines.value.push({ ...savedMachine, image: imageUrl });
+      } catch (error) {
+        console.error(error);
+        alert("Could not add the machine.");
+      }
+    };
+
+    reader.readAsDataURL(image);
   }
 
   async function changeMachineStatus(id: number) {

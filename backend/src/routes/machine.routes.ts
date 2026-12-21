@@ -1,17 +1,42 @@
 import { Router } from "express";
-import type { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { AppDataSource } from "../data-source.js";
 import { Machine } from "../models/machine.js";
 import jwt from "jsonwebtoken";
 
 const router = Router();
 
+function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const authorization = req.get("Authorization");
+  if (!authorization?.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Login required." });
+  }
+  const token = authorization.slice("Bearer ".length);
+
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    return res.status(500).json({ error: "Authentication is not configured." });
+  }
+
+  try {
+    const decoded = jwt.verify(token, secret);
+
+    if (typeof decoded === "string" || decoded.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required." });
+    }
+  } catch {
+    return res.status(401).json({ error: "Invalid or expired token." });
+  }
+  next();
+}
+
 router.get("/", async (req: Request, res: Response) => {
   const machines = await AppDataSource.getRepository(Machine).find();
   res.json(machines);
 });
 
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", requireAdmin, async (req: Request, res: Response) => {
   const name = req.body?.name;
 
   if (typeof name !== "string" || name.trim() === "") {
@@ -38,31 +63,7 @@ router.post("/", async (req: Request, res: Response) => {
   return res.status(201).json(saved);
 });
 
-router.patch("/:id", async (req: Request, res: Response) => {
-  const authorization = req.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Login required." });
-  }
-  const token = authorization.slice("Bearer ".length);
-
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    return res.status(500).json({ error: "Authentication is not configured." });
-  }
-
-  try {
-    const decoded = jwt.verify(token, secret);
-
-    if (typeof decoded === "string" || decoded.role !== "admin") {
-      return res
-        .status(403)
-        .json({ error: "Only admins can change machine status." });
-    }
-  } catch {
-    return res.status(401).json({ error: "Invalid or expired token." });
-  }
-
+router.patch("/:id", requireAdmin, async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const status = req.body?.status;
 
