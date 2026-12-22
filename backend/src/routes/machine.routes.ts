@@ -49,15 +49,21 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
   }
 
   const status = req.body?.status;
+  const image = req.body?.image ?? null;
   if (status !== "In service" && status !== "Out of service") {
     return res.status(400).json({ error: "Invalid machine status." });
   }
+  if (image !== null && typeof image !== "string") {
+    return res.status(400).json({ error: "Invalid image." });
+  }
+
   const repo = AppDataSource.getRepository(Machine);
 
   const machine = repo.create({
     name: name.trim(),
     type: type.trim(),
     status,
+    image,
   });
   const saved = await repo.save(machine);
   return res.status(201).json(saved);

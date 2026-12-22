@@ -1,4 +1,4 @@
-import { ref, watch } from "vue";
+import { ref } from "vue";
 import berthaImage from "../assets/img/Bertha.jpeg";
 import SparkImage from "../assets/img/Spark.webp";
 import atlasImage from "../assets/img/Atlas.jpeg";
@@ -13,88 +13,29 @@ enum MachineStatus {
   InService = "In service",
   OutOfService = "Out of service",
 }
+type Machine = {
+  id: number;
+  name: string;
+  type: string;
+  status: MachineStatus;
+  image: string | null;
+};
 
 const protectedMachineIds = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const machines = ref([
-  {
-    id: 1,
-    name: "Bertha",
-    type: "Laser cutter",
-    image: berthaImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 2,
-    name: "Spark",
-    type: "Laser cutter",
-    image: SparkImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 3,
-    name: "Atlas",
-    type: "3D printer",
-    image: atlasImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 4,
-    name: "Nova",
-    type: "3D printer",
-    image: atlasImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 5,
-    name: "Orbit",
-    type: "3D printer",
-    image: orbitImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 6,
-    name: "Pixel",
-    type: "3D printer",
-    image: pixelImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 7,
-    name: "Bolt",
-    type: "3D printer",
-    image: boltImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 8,
-    name: "Echo",
-    type: "3D printer",
-    image: echoImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 9,
-    name: "Stitch",
-    type: "Embroidery machine",
-    image: stitchImage,
-    status: MachineStatus.InService,
-  },
-]);
+const machineImages: Record<number, string> = {
+  1: berthaImage,
+  2: SparkImage,
+  3: atlasImage,
+  4: atlasImage,
+  5: orbitImage,
+  6: pixelImage,
+  7: boltImage,
+  8: echoImage,
+  9: stitchImage,
+};
 
-const savedMachines = localStorage.getItem("machines");
-
-if (savedMachines !== null) {
-  machines.value = JSON.parse(savedMachines);
-}
-
-watch(
-  machines,
-  (latest) => {
-    localStorage.setItem("machines", JSON.stringify(latest));
-  },
-  { deep: true },
-);
+const machines = ref<Machine[]>([]);
 
 function deleteMachine(id: number) {
   if (protectedMachineIds.includes(id)) {
@@ -111,20 +52,17 @@ function getMachine(id: number) {
 
 export function useMachines() {
   const { request } = useAPI();
-  type MachineCard = (typeof machines.value)[number];
+
   async function fetchMachines() {
     try {
-      const machinesFromApi = await request<Omit<MachineCard, "image">[]>("/api/machines");
+      const machinesFromApi = await request<Machine[]>("/api/machines");
 
-      const serverIds = new Set(machinesFromApi.map((machine) => machine.id));
-      const localMachines = machines.value.filter((machine) => !serverIds.has(machine.id));
-
-      const machinesWithImages = machinesFromApi.map((machine) => {
-        const match = getMachine(machine.id);
-        return { ...machine, image: match?.image ?? "" };
+      machines.value = machinesFromApi.map((machine) => {
+        return {
+          ...machine,
+          image: machine.image ?? machineImages[machine.id] ?? "",
+        };
       });
-
-      machines.value = [...machinesWithImages, ...localMachines];
     } catch (error) {
       console.error("Could not load machines:", error);
     }
@@ -141,15 +79,16 @@ export function useMachines() {
       const imageUrl = reader.result as string;
 
       try {
-        const savedMachine = await request<Omit<MachineCard, "image">>("/api/machines", {
+        const savedMachine = await request<Machine>("/api/machines", {
           method: "POST",
           body: JSON.stringify({
             name,
             type,
             status: MachineStatus.InService,
+            image: imageUrl,
           }),
         });
-        machines.value.push({ ...savedMachine, image: imageUrl });
+        machines.value.push({ ...savedMachine, image: savedMachine.image ?? imageUrl });
       } catch (error) {
         console.error(error);
         alert("Could not add the machine.");
