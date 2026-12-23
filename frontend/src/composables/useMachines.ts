@@ -21,8 +21,6 @@ type Machine = {
   image: string | null;
 };
 
-const protectedMachineIds = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-
 const machineImages: Record<number, string> = {
   1: berthaImage,
   2: SparkImage,
@@ -36,15 +34,6 @@ const machineImages: Record<number, string> = {
 };
 
 const machines = ref<Machine[]>([]);
-
-function deleteMachine(id: number) {
-  if (protectedMachineIds.includes(id)) {
-    alert("This machine cannot be deleted. Change its status instead.");
-    return;
-  }
-
-  machines.value = machines.value.filter((machine) => machine.id !== id);
-}
 
 function getMachine(id: number) {
   return machines.value.find((machine) => machine.id === id);
@@ -117,6 +106,23 @@ export function useMachines() {
     } catch (error) {
       console.error("Could not change machine status:", error);
       alert("Could not change machine status.");
+    }
+  }
+  async function deleteMachine(id: number) {
+    const confirmed = window.confirm("Are you sure you want to delete this machine?");
+
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await request<void>(`/api/machines/${id}`, {
+        method: "DELETE",
+      });
+
+      machines.value = machines.value.filter((machine) => machine.id !== id);
+    } catch (error) {
+      console.error("Could not delete machine:", error);
+      alert("Could not delete the machine.");
     }
   }
 

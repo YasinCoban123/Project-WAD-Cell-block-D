@@ -3,6 +3,7 @@ import type { Request, Response, NextFunction } from "express";
 import { AppDataSource } from "../data-source.js";
 import { Machine } from "../models/machine.js";
 import jwt from "jsonwebtoken";
+import { initialMachines } from "../seeds/machines.js";
 
 const router = Router();
 
@@ -90,6 +91,29 @@ router.patch("/:id", requireAdmin, async (req: Request, res: Response) => {
   machine.status = status;
   const savedMachine = await repo.save(machine);
   return res.status(200).json(savedMachine);
+});
+
+router.delete("/:id", requireAdmin, async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({ error: "Invalid machine ID." });
+  }
+
+  if (initialMachines.some((machine) => machine.id === id)) {
+    return res.status(403).json({
+      error: "This machine cannot be deleted.",
+    });
+  }
+
+  const repo = AppDataSource.getRepository(Machine);
+  const result = await repo.delete({ id });
+
+  if (result.affected === 0) {
+    return res.status(404).json({ error: "Machine not found." });
+  }
+
+  return res.status(204).send();
 });
 
 export default router;
