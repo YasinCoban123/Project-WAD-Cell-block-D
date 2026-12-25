@@ -1,27 +1,38 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import type { MachineSession } from "../../composables/useMachineSessions";
+
 const props = defineProps<{
   name: string;
   type: string;
-  sessions?: {
-    id: number;
-    date: string;
-    leader: string;
-    durationMinutes: number;
-  }[];
+  sessions?: MachineSession[];
 }>();
 const selectedDate = ref("");
+
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString("sv-SE", {
+    timeZone: "Europe/Amsterdam",
+  });
+}
+
+function formatTime(date: string) {
+  return new Date(date).toLocaleTimeString("nl-NL", {
+    timeZone: "Europe/Amsterdam",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 const filteredSessions = computed(() => {
   const sessions = props.sessions ?? [];
   return sessions.filter((session) => {
-    return session.date.slice(0, 10) === selectedDate.value;
+    return formatDate(session.date) === selectedDate.value;
   });
 });
 const sessionDates = computed(() => {
   const dates: string[] = [];
 
   for (const session of props.sessions ?? []) {
-    const date = session.date.slice(0, 10);
+    const date = formatDate(session.date);
 
     if (!dates.includes(date)) {
       dates.push(date);
@@ -48,8 +59,8 @@ const sessionDates = computed(() => {
   </div>
   <div class="session-list">
     <details v-for="session in filteredSessions" :key="session.id" class="session-card">
-      <summary>Date: {{ session.date.slice(0, 10) }} at {{ session.date.slice(11, 16) }}</summary>
-      <p>Leader: {{ session.leader }}</p>
+      <summary>Date: {{ formatDate(session.date) }} at {{ formatTime(session.date) }}</summary>
+      <p>Leader: {{ session.leader.name }}</p>
       <p>Duration: {{ session.durationMinutes }} minutes</p>
     </details>
   </div>

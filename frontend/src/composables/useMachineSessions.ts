@@ -1,102 +1,50 @@
-import { ref, watch } from "vue";
+import { ref } from "vue";
+import { useAPI } from "./UseAPI";
 
-const sessions = ref([
-  {
-    id: 1,
-    machineId: 1,
-    date: "2026-09-21T18:00",
-    leader: "Jurn",
-    durationMinutes: 60,
-  },
-  {
-    id: 2,
-    machineId: 1,
-    date: "2026-09-21T19:00",
-    leader: "Jurn",
-    durationMinutes: 60,
-  },
-  {
-    id: 3,
-    machineId: 1,
-    date: "2026-09-22T18:00",
-    leader: "Basel",
-    durationMinutes: 60,
-  },
-  {
-    id: 4,
-    machineId: 1,
-    date: "2026-09-22T19:00",
-    leader: "Jaro",
-    durationMinutes: 60,
-  },
-  {
-    id: 5,
-    machineId: 1,
-    date: "2026-09-23T18:00",
-    leader: "Amine",
-    durationMinutes: 60,
-  },
-  {
-    id: 6,
-    machineId: 1,
-    date: "2026-09-24T18:00",
-    leader: "Yasin",
-    durationMinutes: 60,
-  },
-]);
+export type MachineSession = {
+  id: number;
+  date: string;
+  durationMinutes: number;
+  leader: {
+    id: number;
+    name: string;
+  };
+};
 
-function getMachineSessions(machineId: number) {
-  return sessions.value.filter((session) => {
-    return session.machineId === machineId;
-  });
-}
+export function useMachineSessions() {
+  const { request } = useAPI();
+  const machineSessions = ref<MachineSession[]>([]);
 
-const savedMachineSesseions = localStorage.getItem("machineSessions");
+  async function fetchSessions(machineId: number) {
+    machineSessions.value = await request<MachineSession[]>(`/api/machines/${machineId}/sessions`);
+  }
+  async function handleAddSession(machineId: number, date: string, durationMinutes: number) {
+    try {
+      await request(`/api/machines/${machineId}/sessions`, {
+        method: "POST",
+        body: JSON.stringify({
+          date: new Date(date).toISOString(),
+          durationMinutes,
+        }),
+      });
+      await fetchSessions(machineId);
 
-if (savedMachineSesseions !== null) {
-  sessions.value = JSON.parse(savedMachineSesseions);
-}
+      return true;
+    } catch (error) {
+      console.error("Could not add session:", error);
 
-watch(
-  sessions,
-  (latest) => {
-    localStorage.setItem("machineSessions", JSON.stringify(latest));
-  },
-  { deep: true },
-);
+      if (error instanceof Error) {
+        alert(error.message);
+      } else {
+        alert("Could not add session.");
+      }
 
-function handleAddSession(
-  machineId: number,
-  date: string,
-  leader: string,
-  durationMinutes: number,
-) {
-  const newStart = new Date(date).getTime();
-  const newEnd = newStart + durationMinutes * 60 * 1000; // Convert the duration from minutes to milliseconds
-  for (const session of sessions.value) {
-    if (session.machineId !== machineId) continue;
-
-    const existingStart = new Date(session.date).getTime();
-    const existingEnd = existingStart + session.durationMinutes * 60 * 1000;
-
-    if (newStart < existingEnd && newEnd > existingStart) {
-      alert("This machine already has a session during that time");
       return false;
     }
   }
-
-  sessions.value.push({
-    id: Date.now(),
-    machineId: machineId,
-    date: date,
-    leader: leader,
-    durationMinutes: durationMinutes,
-  });
-  return true;
-}
-export function useMachineSessions() {
   return {
-    getMachineSessions,
     handleAddSession,
+    machineSessions,
+    fetchSessions,
   };
 }

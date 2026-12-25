@@ -13,4 +13,6 @@ export class Session {
 
   @Column({ type: "datetime" })
   date!: Date;
+  @Column({ type: "integer", default: 60 })
+  durationMinutes!: number;
 }

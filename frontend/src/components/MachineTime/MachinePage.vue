@@ -12,7 +12,8 @@ const result = useMachines();
 onMounted(result.fetchMachines);
 const getMachine = result.getMachine;
 const sessionResult = useMachineSessions();
-const getMachineSessions = sessionResult.getMachineSessions;
+const machineSessions = sessionResult.machineSessions;
+const fetchSessions = sessionResult.fetchSessions;
 const handleAddSession = sessionResult.handleAddSession;
 
 const machine = computed(() => {
@@ -20,17 +21,16 @@ const machine = computed(() => {
   return getMachine(id);
 });
 
-const machineSessions = computed(() => {
-  const id = Number(route.params.id);
-  return getMachineSessions(id);
+const route = useRoute();
+onMounted(() => {
+  const machineId = Number(route.params.id);
+  fetchSessions(machineId);
 });
 
-const route = useRoute();
-
-function addSession(date: string, leader: string, durationMinutes: number) {
+async function addSession(date: string, durationMinutes: number) {
   if (!machine.value) return;
 
-  const added = handleAddSession(machine.value.id, date, leader, durationMinutes);
+  const added = await handleAddSession(machine.value.id, date, durationMinutes);
 
   if (added) {
     alert("Session added successfully");

@@ -29,6 +29,7 @@ router.get("/:id/sessions", validateId, async (req: Request, res: Response) => {
     select: {
       id: true,
       date: true,
+      durationMinutes: true,
       leader: { id: true, name: true },
     },
   });
@@ -42,6 +43,7 @@ router.post(
     const machineId = Number(req.params.id);
     const user = res.locals.user;
     const date = req.body?.date;
+    const durationMinutes = req.body?.durationMinutes;
 
     const machineRepo = AppDataSource.getRepository(Machine);
 
@@ -58,7 +60,9 @@ router.post(
     if (sessionDate <= new Date()) {
       return res.status(400).json({ error: "Session must be in the future." });
     }
-
+    if (!Number.isSafeInteger(durationMinutes) || durationMinutes < 1) {
+      return res.status(400).json({ error: "Invalid session duration." });
+    }
     if (user.role !== "admin") {
       const attendanceRepo = AppDataSource.getRepository(Attendance);
 
@@ -77,10 +81,31 @@ router.post(
     }
     const sessionRepo = AppDataSource.getRepository(Session);
 
+    const existingSessions = await sessionRepo.find({
+      where: {
+        machine: { id: machineId },
+      },
+    });
+
+    const newStart = sessionDate.getTime();
+    const newEnd = newStart + durationMinutes * 60 * 1000;
+
+    for (const session of existingSessions) {
+      const existingStart = session.date.getTime();
+      const existingEnd = existingStart + session.durationMinutes * 60 * 1000;
+
+      if (newStart < existingEnd && newEnd > existingStart) {
+        return res.status(409).json({
+          error: "This machine already has a session during that time.",
+        });
+      }
+    }
+
     const session = sessionRepo.create({
       machine: machine,
       leader: { id: user.id },
       date: sessionDate,
+      durationMinutes: durationMinutes,
     });
     const savedSession = await sessionRepo.save(session);
 
