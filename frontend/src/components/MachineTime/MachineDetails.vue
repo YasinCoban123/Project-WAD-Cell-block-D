@@ -7,6 +7,10 @@ const props = defineProps<{
   type: string;
   sessions?: MachineSession[];
 }>();
+
+const emit = defineEmits<{
+  join: [sessionId: number];
+}>();
 const selectedDate = ref("");
 
 function formatDate(date: string) {
@@ -62,6 +66,7 @@ const sessionDates = computed(() => {
       <summary>Date: {{ formatDate(session.date) }} at {{ formatTime(session.date) }}</summary>
       <p>Leader: {{ session.leader.name }}</p>
       <p>Duration: {{ session.durationMinutes }} minutes</p>
+      <button type="button" @click="emit('join', session.id)">Join</button>
     </details>
   </div>
   <nav>

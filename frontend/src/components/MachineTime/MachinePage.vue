@@ -15,6 +15,7 @@ const sessionResult = useMachineSessions();
 const machineSessions = sessionResult.machineSessions;
 const fetchSessions = sessionResult.fetchSessions;
 const handleAddSession = sessionResult.handleAddSession;
+const joinSession = sessionResult.joinSession;
 
 const machine = computed(() => {
   const id = Number(route.params.id);
@@ -36,6 +37,13 @@ async function addSession(date: string, durationMinutes: number) {
     alert("Session added successfully");
   }
 }
+async function handleJoin(sessionId: number) {
+  const joined = await joinSession(sessionId);
+
+  if (joined) {
+    alert("You have successfully joined the session.");
+  }
+}
 </script>
 
 <template>
@@ -47,6 +55,7 @@ async function addSession(date: string, durationMinutes: number) {
       :name="machine.name"
       :type="machine.type"
       :sessions="machineSessions"
+      @join="handleJoin"
     />
 
     <p v-else>Machine not found</p>

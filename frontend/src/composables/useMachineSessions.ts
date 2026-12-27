@@ -42,9 +42,25 @@ export function useMachineSessions() {
       return false;
     }
   }
+
+  async function joinSession(sessionId: number) {
+    try {
+      await request(`/api/sessions/${sessionId}/attendance`, {
+        method: "POST",
+      });
+
+      return true;
+    } catch (error) {
+      if (error instanceof Error) {
+        alert(error.message);
+      }
+      return false;
+    }
+  }
   return {
     handleAddSession,
     machineSessions,
     fetchSessions,
+    joinSession,
   };
 }
