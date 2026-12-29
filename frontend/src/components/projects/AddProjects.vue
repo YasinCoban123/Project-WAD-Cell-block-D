@@ -4,12 +4,13 @@ import type { ProjectType } from '../../types/ProjectType';
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
 import { useProjects } from '../../composables/useProjects.ts';
-import { useTools } from '../../composables/UseTools.ts';
+import { useMachines } from '../../composables/useMachines.ts';
 
 
 const { addProject } = useProjects();
-const { tools, fetchTools } = useTools();
-onMounted(fetchTools);
+
+const { machines, fetchMachines } = useMachines();
+onMounted(fetchMachines);
 
 const projectName = ref('');
 const projectDescription = ref('');
@@ -23,39 +24,39 @@ const resetForm = () => {
   projectName.value = '';
   projectDescription.value = '';
   projectTools.value = '';
-  UsedTools.value = [];
+  UsedMachines.value = [];
   webAddress.value = '';
   timePerTool.value = 0;
   projectStatus.value = 'active';
 };
 const error = ref('');
 
-const UsedTools = ref<{ name: string; hours: number }[]>([]);
-const Toolchosen = ref('');
+const UsedMachines = ref<{ name: string; hours: number }[]>([]);
+const Machinechosen = ref('');
 
-const addPickedTool = () => {
-  if (Toolchosen.value && !UsedTools.value.some(t => t.name === Toolchosen.value)) {
-    UsedTools.value.push({ name: Toolchosen.value, hours: 0 });
+const addPickedMachine = () => {
+  if (Machinechosen.value && !UsedMachines.value.some(m => m.name === Machinechosen.value)) {
+    UsedMachines.value.push({ name: Machinechosen.value, hours: 0 });
   }
-  Toolchosen.value = '';
+  Machinechosen.value = '';
 };
 
-const removeTool = (name: string) => {
-  UsedTools.value = UsedTools.value.filter(t => t.name !== name);
+const removeMachine = (name: string) => {
+  UsedMachines.value = UsedMachines.value.filter(m => m.name !== name);
 };
 
 const submitProject = async () => {
   error.value = '';
-  if (UsedTools.value.length === 0) {
-    error.value = 'Choose at least one tool';
+  if (UsedMachines.value.length === 0) {
+    error.value = 'Choose at least one machine';
     return;
   }
   const newProject: Omit<ProjectType, 'id'> = {
     name: projectName.value,
     description: projectDescription.value,
-    tools: UsedTools.value.map(t => t.name),
+    tools: UsedMachines.value.map(m => m.name),
     webAddress: webAddress.value,
-    timePerTool: UsedTools.value.reduce((sum, t) => sum + t.hours, 0),
+    timePerTool: UsedMachines.value.reduce((sum, m) => sum + m.hours, 0),
     status: projectStatus.value
   };
 
@@ -88,16 +89,16 @@ const submitProject = async () => {
       <!-- <label for="project_tools">Project tools used:</label>
       <input type="text" id="project_tools" v-model="projectTools" required><br><br> -->
 
-      <label for="project_tools">Project tools used:</label>
-      <select id="project_tools" v-model="Toolchosen" @change="addPickedTool">
-        <option value="" disabled>what tools did you use?</option>
-        <option v-for="tool in tools" :key="tool.id" :value="tool.name">{{ tool.name }}</option>
+      <label for="project_machines">Project machines used:</label>
+      <select id="project_machines" v-model="Machinechosen" @change="addPickedMachine">
+        <option value="" disabled>what machines did you use?</option>
+        <option v-for="machine in machines" :key="machine.id" :value="machine.name">{{ machine.name }}</option>
       </select><br><br>
 
-      <div v-for="tool in UsedTools" :key="tool.name">
-        {{ tool.name }}:
-        <input type="number" v-model="tool.hours" step="0.1" min="0.1" required> hours
-        <button type="button" @click="removeTool(tool.name)">Remove</button>
+      <div v-for="machine in UsedMachines" :key="machine.name">
+        {{ machine.name }}:
+        <input type="number" v-model="machine.hours" step="0.1" min="0.1" required> hours
+        <button type="button" @click="removeMachine(machine.name)">Remove</button>
       </div><br>
 
       <label for="web_adress">Web adress van het design</label>
