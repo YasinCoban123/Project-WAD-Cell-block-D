@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import "dotenv/config";
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import homeRouter from "./routes/home.routes.js";
@@ -12,11 +12,12 @@ import { AppDataSource } from "./data-source.js";
 import cors from "cors";
 import projectRouter from "./routes/project.routes.js";
 import machineRouter from "./routes/machine.routes.js";
+import sessionRouter from "./routes/session.routes.js";
 import toolRouter from "./routes/tool.routes.js";
 import { seedMachines } from "./seeds/machines.js";
 import authApiRouter from "./routes/auth.routes.js";
 import loanRouter from "./routes/loan.routes.js";
-import { seedTools } from './seeds/seedTools.js';
+import { seedTools } from "./seeds/seedTools.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +45,7 @@ AppDataSource.initialize()
     //app.use(productRouter);
     app.use("/api/projects", projectRouter);
     app.use("/api/machines", machineRouter);
+    app.use("/api", sessionRouter);
     app.use("/api/tools", toolRouter);
     app.use("/api/auth", authApiRouter);
     app.use("/api/loans", loanRouter);
@@ -54,7 +56,9 @@ AppDataSource.initialize()
 
     app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
       console.error("Error:", err);
-      res.status(err.status || 500).send(err.message || "Internal Server Error");
+      res
+        .status(err.status || 500)
+        .send(err.message || "Internal Server Error");
     });
 
     app.listen(PORT, () => {
