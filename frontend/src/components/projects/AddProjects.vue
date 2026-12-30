@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import type { ProjectType } from '../../types/ProjectType';
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
 import { useProjects } from '../../composables/useProjects.ts';
+import { useMachines } from '../../composables/useMachines.ts';
+
 
 const { addProject } = useProjects();
+
+const { machines, fetchMachines } = useMachines();
+onMounted(fetchMachines);
 
 const projectName = ref('');
 const projectDescription = ref('');
@@ -19,24 +24,48 @@ const resetForm = () => {
   projectName.value = '';
   projectDescription.value = '';
   projectTools.value = '';
+  UsedMachines.value = [];
   webAddress.value = '';
   timePerTool.value = 0;
   projectStatus.value = 'active';
 };
+const error = ref('');
 
-const submitProject = () => {
-  const newProject: ProjectType = {
-    id: Date.now(),
+const UsedMachines = ref<{ name: string; hours: number }[]>([]);
+const Machinechosen = ref('');
+
+const addPickedMachine = () => {
+  if (Machinechosen.value && !UsedMachines.value.some(m => m.name === Machinechosen.value)) {
+    UsedMachines.value.push({ name: Machinechosen.value, hours: 0 });
+  }
+  Machinechosen.value = '';
+};
+
+const removeMachine = (name: string) => {
+  UsedMachines.value = UsedMachines.value.filter(m => m.name !== name);
+};
+
+const submitProject = async () => {
+  error.value = '';
+  if (UsedMachines.value.length === 0) {
+    error.value = 'Choose at least one machine';
+    return;
+  }
+  const newProject: Omit<ProjectType, 'id'> = {
     name: projectName.value,
     description: projectDescription.value,
-    tools: projectTools.value.split(',').map(tool => tool.trim()),
+    tools: UsedMachines.value.map(m => m.name),
     webAddress: webAddress.value,
-    timePerTool: timePerTool.value,
+    timePerTool: UsedMachines.value.reduce((sum, m) => sum + m.hours, 0),
     status: projectStatus.value
   };
 
-  addProject(newProject);
-  resetForm();
+  try {
+    await addProject(newProject);
+    resetForm();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Something went wrong';
+  }
 };
 
 </script>
@@ -57,14 +86,23 @@ const submitProject = () => {
       <label for="project_description">Project Description:</label><br>
       <textarea id="project_description" v-model="projectDescription" rows="4" cols="50" required></textarea><br><br>
 
-      <label for="project_tools">Project tools used:</label>
-      <input type="text" id="project_tools" v-model="projectTools" required><br><br>
+      <!-- <label for="project_tools">Project tools used:</label>
+      <input type="text" id="project_tools" v-model="projectTools" required><br><br> -->
+
+      <label for="project_machines">Project machines used:</label>
+      <select id="project_machines" v-model="Machinechosen" @change="addPickedMachine">
+        <option value="" disabled>what machines did you use?</option>
+        <option v-for="machine in machines" :key="machine.id" :value="machine.name">{{ machine.name }}</option>
+      </select><br><br>
+
+      <div v-for="machine in UsedMachines" :key="machine.name">
+        {{ machine.name }}:
+        <input type="number" v-model="machine.hours" step="0.1" min="0.1" required> hours
+        <button type="button" @click="removeMachine(machine.name)">Remove</button>
+      </div><br>
 
       <label for="web_adress">Web adress van het design</label>
       <input type="url" id="web_adress" v-model="webAddress" required><br><br>
-
-      <label for="time_per_tool">Time spent per tool (in hours):</label>
-      <input type="number" id="time_per_tool" v-model="timePerTool" step="0.1" required><br><br>
 
       <label for="Projectstatus">Status:</label>
       <select id="Projectstatus" v-model="projectStatus" required>
@@ -73,6 +111,7 @@ const submitProject = () => {
       </select><br><br>
 
       <input type="submit" value="Submit Project" >
+      <p v-if="error">{{ error }}</p>
       
 
 
