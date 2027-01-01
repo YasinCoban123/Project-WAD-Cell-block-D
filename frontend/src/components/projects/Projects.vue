@@ -36,8 +36,8 @@ onMounted(fetchProjects)
         <nav class="sidebar">
             <ul>
                 <li><router-link to="/add-project" class="addprojectbtn">Add Your Project</router-link></li>
-                <li><router-link to="/rate-projects" class="rating">Rate Projects</router-link></li>
                 <li><router-link to="/all-projects" class="allprojects">All Projects</router-link></li>
+                <li><router-link to="/my-projects" class="myprojects">My Projects</router-link></li>
             </ul>
         </nav>
   <Footer/>

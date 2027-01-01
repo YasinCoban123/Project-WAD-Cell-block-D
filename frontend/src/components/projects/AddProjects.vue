@@ -1,16 +1,24 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import type { ProjectType } from '../../types/ProjectType';
 import Navbar from '../Navbar.vue'
 import Footer from '../Footer.vue'
 import { useProjects } from '../../composables/useProjects.ts';
 import { useMachines } from '../../composables/useMachines.ts';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 
-const { addProject } = useProjects();
-
+const { addProject, myProjects, fetchMyProjects } = useProjects();
 const { machines, fetchMachines } = useMachines();
-onMounted(fetchMachines);
+
+const hasActive = computed(() => myProjects.value.some(p => p.status === 'active'));
+
+onMounted(() => {
+  fetchMachines();
+  fetchMyProjects();
+});
 
 const projectName = ref('');
 const projectDescription = ref('');
@@ -18,7 +26,6 @@ const projectTools = ref('');
 const webAddress = ref('');
 const timePerTool = ref(0);
 const projectStatus = ref<'active' | 'published'>('active');
-const projects = ref<ProjectType[]>(JSON.parse(localStorage.getItem('projects') || '[]'));
 
 const resetForm = () => {
   projectName.value = '';
@@ -62,6 +69,7 @@ const submitProject = async () => {
 
   try {
     await addProject(newProject);
+    router.push('my-projects');
     resetForm();
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Something went wrong';
@@ -75,9 +83,13 @@ const submitProject = async () => {
 <template>
       <Navbar/>
   <h1>Projects</h1>
-  <p>On this page you can find inspiring projects of everyone who used Blok D utensils.</p>
+  <p>On this page you can create your own projects.</p>
 
-  <div class="upload-section">
+  <div v-if="hasActive" class="warning">
+    <p>Je hebt al een actief project. Publiceer dat eerst voordat je een nieuw project aanmaakt.</p>
+  </div>
+
+  <div v-else class="upload-section">
     <div>Upload your project!</div>
     <form @submit.prevent="submitProject">
       <label for="project_name">Project Name:</label>

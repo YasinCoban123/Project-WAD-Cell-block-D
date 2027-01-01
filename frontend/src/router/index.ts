@@ -77,6 +77,11 @@ const router = createRouter({
     {
       path: "/register",
       component: RegistrationPage,
+    },
+    {
+      path: "/my-projects",
+      name: "my-projects",
+      component: () => import("../components/projects/MyProjects.vue"),
     }
   ],
 });

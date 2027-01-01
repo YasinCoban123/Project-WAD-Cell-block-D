@@ -39,11 +39,11 @@ onMounted(fetchProjects)
               <button @click="cancelEdit">Cancel</button>
           </template>
           <template v-else>
-              <h3>{{ project.name }}</h3>
-              <p>{{ project.description }}</p>
-              <a :href="project.webAddress" target="_blank">{{ project.webAddress }}</a>
-              <button v-if="project.status === 'active'" @click="startEditing(project)">Edit</button>
-              <button @click="deleteProjects(project.id)">Delete</button>
+                <h3>{{ project.name }}</h3>
+                <p>{{ project.description }}</p>
+                <a :href="project.webAddress" target="_blank">{{ project.webAddress }}</a>
+                <button v-if="project.status === 'active'" @click="startEditing(project)">Edit</button>
+                <button v-if="project.status === 'active'" @click="deleteProjects(project.id)">Delete</button>
           </template>
           </div>
         </div>
@@ -51,8 +51,8 @@ onMounted(fetchProjects)
         <nav class="sidebar">
             <ul>
                 <li><router-link to="/add-project" class="addprojectbtn">Add Your Project</router-link></li>
-                <li><router-link to="/rate-projects" class="rating">Rate Projects</router-link></li>
                 <li><router-link to="/projects" class="allprojects">Published Projects</router-link></li>
+                <li><router-link to="/my-projects" class="myprojects">My Projects</router-link></li>
             </ul>
         </nav>
   <Footer/>
