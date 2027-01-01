@@ -1,33 +1,18 @@
 @import "./base.css";
 
-/* #app {
-  width: 100%;
-  min-height: 100vh;
-  font-weight: normal;
+/* Site colors and layout */
+:root {
+  --blok-green: #3a5a40;
+  --blok-dark-green: #344e41;
+  --blok-background: #f6f7f2;
+  --blok-text: #283618;
+  --blok-link-hover: #dad7cd;
+  --blok-light-green: #e3ecdf;
 }
 
-a,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
-}
-
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
-} */
-
-/* Main css */
 body {
-  color: darkslategrey;
-  background-color: rgb(254, 235, 208);
-  /* background-image: url("more-bullets.gif");
-  background-repeat: no-repeat, repeat;
-    background-size: cover; Resize the background image to cover the entire container */
-
+  color: var(--blok-text);
+  background-color: var(--blok-background);
   margin: 0;
   padding: 0;
   font-family:
@@ -55,9 +40,11 @@ main {
 }
 
 #upper-nav {
-  background: rgb(251, 145, 31);
+  display: flex;
+  align-items: center;
+  background: var(--blok-green);
   height: 80px;
-  color: black;
+  color: white;
 }
 
 #img-logo {
@@ -65,9 +52,9 @@ main {
 }
 
 #navbar {
-  background: linear-gradient(to bottom, rgb(251, 145, 31), rgb(254, 235, 208));
+  background: var(--blok-green);
   height: 60px;
-  color: black;
+  color: white;
 }
 
 #nav-links {
@@ -89,107 +76,36 @@ a:active {
 
 #nav-links ul {
   list-style: none;
-  /* text-decoration: n; */
-  color: black;
+  color: white;
   display: flex;
   gap: 10px;
 }
 
-/* .machine-image {
-  border: 2px solid darkslategrey;
-} */
-
-.session-card {
-  /* background-color: white;
-  border: 4px double #fb911f; */
-  /* border: 3px solid transparent; */
-
-  background:
-    linear-gradient(white, rgb(168, 126, 47)) padding-box,
-    linear-gradient(135deg, #fb911f, #7c3aed) border-box;
-  border-radius: 30px;
-  padding: 16px;
-  margin-top: 16px;
-  max-width: 300px;
-  margin-bottom: 16px;
-}
-
-.machine-card {
-  max-width: 220px;
-  margin-top: 24px;
-  margin-bottom: 8px;
-  text-align: center;
-}
-
-.machine-card .machine-image {
-  width: 180px;
-  height: 180px;
-  object-fit: contain;
-  border: none;
-  border-radius: 50%;
-  background-color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  display: block;
-  margin: 0 auto;
-}
-
-.machine-card h2 {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 12px 0 1px;
-}
-
-.machine-card p {
-  font-size: 16px;
-  color: #526666;
-  margin: 0;
-}
-
-.machine-link {
-  display: block;
-  width: fit-content;
-  text-decoration: none;
-  color: inherit;
-}
-
-.machine-card .machine-status {
-  color: #166534;
-  font-weight: 700;
-}
-
-.machine-card .machine-status.out-of-service {
-  color: #b91c1c;
-}
-
-.session-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-start;
-}
-
-.machine-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: flex-start;
-  padding-bottom: 32px;
-}
-.machine-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
+/* The app selector takes precedence over the scoped color in Footer.vue. */
 #footer {
-  background-color: rgb(251, 145, 31);
   height: 150px;
-  margin-top: auto;
 }
 
-/* End main css */
+#app #footer {
+  background-color: var(--blok-dark-green);
+  min-height: 150px;
+  margin-top: auto;
+  color: white;
+}
 
-/* Tools css */
+#upper-nav a,
+#navbar a,
+#footer a {
+  color: white;
+}
+
+#upper-nav a:hover,
+#navbar a:hover,
+#footer a:hover {
+  color: var(--blok-link-hover);
+}
+
+/* Tools */
 #img-tools {
   height: 300px;
   width: 300px;
@@ -211,9 +127,7 @@ a:active {
   justify-content: center;
 }
 
-/* End tools css */
-
-/* Materials css */
+/* Materials */
 
 .section-1 {
   display: flex;
@@ -223,11 +137,11 @@ a:active {
 }
 
 .section-1 div {
-  background-color: rgb(251, 145, 31);
+  background-color: var(--blok-light-green);
   margin: 10px;
   height: 400px;
   width: 400px;
-  border: 4px dotted #28006c;
+  border: 4px dotted var(--blok-green);
   font-size: 18px;
   font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
 }
@@ -246,13 +160,13 @@ a:active {
 }
 
 .section-2 table {
-  border: 2px solid rgb(251, 145, 31);
+  border: 2px solid var(--blok-green);
   border-radius: 10px;
 }
 
 .section-2 table td,
 .section-2 table th {
-  border: 1px solid rgb(251, 145, 31);
+  border: 1px solid var(--blok-green);
 }
 
 #h1-materials-1 {
@@ -266,13 +180,13 @@ a:active {
   justify-content: center;
   gap: 30px;
   padding-top: 40px;
-  padding-bottom: 30;
+  padding-bottom: 30px;
 }
 
 #img-materials-4 {
   height: 220px;
   width: 220px;
-  border: 8px solid #fb911f;
+  border: 8px solid var(--blok-green);
   border-radius: 40px;
 }
 
@@ -286,7 +200,7 @@ a:active {
 .product-section img {
   height: 500px;
   width: 500px;
-  border: 4px solid #fb911f;
+  border: 4px solid var(--blok-green);
   border-radius: 15px;
 }
 
@@ -295,16 +209,542 @@ a:active {
   padding-left: 100px;
 }
 
-/* End materials css */
+/* Machine time: sessions and attendance */
 
-/* Projects css */
-/* End Projects css */
+.session-card {
+  background: linear-gradient(135deg, #ffffff, #dcebd8);
+  border: 1px solid #b7cfb2;
+  border-left: 5px solid #3a5a40;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+  max-width: 300px;
+  box-shadow: 0 4px 12px rgba(58, 90, 64, 0.12);
+}
 
-/* Machine-time css */
+.session-card:hover {
+  box-shadow: 0 6px 18px rgba(58, 90, 64, 0.25);
+}
+
+.session-card summary {
+  /* change the mouse to a hand  */
+  cursor: pointer;
+  font-weight: 600;
+  color: #344e41;
+}
+
+.session-card > button,
+.form-card button,
+.machine-item button,
+.add-machine-form button {
+  background-color: var(--blok-green);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.session-card > button {
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+.session-card > button:hover,
+.form-card button:hover,
+.machine-item button:hover,
+.add-machine-form button:hover,
+.add-machine-card summary:hover {
+  background-color: var(--blok-dark-green);
+}
+
+.session-list,
+.booking-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.session-list {
+  align-items: flex-start;
+}
+
+.session-card .participants {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: white;
+  border-radius: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.participants h3 {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.participant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.participants .confirmed,
+.participants .pending {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.participants .confirmed,
+.attendance-status .confirmed {
+  color: #15803d;
+  background-color: #dcfce7;
+}
+
+.participants .pending,
+.attendance-status .pending {
+  color: #92400e;
+  background-color: #fef3c7;
+}
+
+.participants .confirm-button {
+  background-color: #15803d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.participants .confirm-button:hover {
+  background-color: #166534;
+}
+
+.attendance-status {
+  margin-top: 12px;
+}
+
+.attendance-status span {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.attendance-status .registered {
+  color: #1d4ed8;
+  background-color: #dbeafe;
+}
+
+/* Machine details page */
+
+.machine-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  padding: 48px 20px;
+}
+
+.machine-container {
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  box-sizing: border-box;
+  background-color: white;
+  border: 1px solid #e3ecdf;
+  border-radius: 24px;
+  padding: 36px;
+  box-shadow: 0 8px 30px rgba(52, 78, 65, 0.1);
+}
+
+.machine-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.machine-header h1 {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--blok-dark-green);
+  margin: 0;
+}
+
+.machine-header p {
+  font-size: 17px;
+  color: #647568;
+  margin-top: 4px;
+}
+
+/* Tabs */
+
+.machine-tabs {
+  display: flex;
+  gap: 6px;
+  background-color: var(--blok-light-green);
+  padding: 6px;
+  border-radius: 14px;
+  margin-bottom: 28px;
+}
+
+.machine-tabs button {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--blok-dark-green);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.machine-tabs button:hover {
+  background-color: #cddfc8;
+}
+
+.machine-tabs button.active {
+  background-color: var(--blok-green);
+  color: white;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Section titles */
+
+.machine-container h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--blok-dark-green);
+  margin-bottom: 16px;
+}
+
+/* Date selection */
+
+.machine-container select,
+.machine-forms input,
+.add-machine-form input,
+.add-machine-form select {
+  border: 1px solid #cbd8c8;
+  background-color: #f8faf7;
+  font-size: 15px;
+}
+
+.machine-container select,
+.machine-forms input {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--blok-text);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.machine-container select {
+  margin-left: 10px;
+}
+
+.machine-container select:focus,
+.machine-forms input:focus,
+.add-machine-form input:focus,
+.add-machine-form select:focus {
+  outline: 2px solid var(--blok-green);
+  outline-offset: 2px;
+}
+
+/* Booking cards */
+
+.booking-list {
+  margin-top: 16px;
+}
+
+.booking-card {
+  flex: 1 1 220px;
+  background-color: #f4f8f2;
+  border: 1px solid #dce8d8;
+  border-left: 5px solid var(--blok-green);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.booking-card p {
+  margin: 4px 0;
+}
+
+.booking-date {
+  font-weight: 700;
+  color: var(--blok-dark-green);
+}
+
+/* Forms */
+
+.machine-forms {
+  margin-top: 28px;
+}
+
+.form-card {
+  border: 1px solid #dce8d8;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #f8faf7;
+}
+
+.form-card summary {
+  padding: 16px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blok-dark-green);
+  background-color: var(--blok-light-green);
+}
+
+.form-card summary:hover {
+  background-color: #d3e2cf;
+}
+
+.form-content {
+  padding: 20px;
+}
+
+.form-card form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.form-card button {
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Back link */
+
+.back-link {
+  text-align: center;
+  margin-top: 28px;
+}
+
+.back-link a {
+  color: var(--blok-green);
+  font-weight: 600;
+}
+
+.back-link a:hover {
+  text-decoration: underline;
+}
+
+/* Machine overview */
+
+.machine-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 24px;
+  max-width: 1150px;
+  margin: 32px auto;
+  padding: 0 24px 40px;
+  box-sizing: border-box;
+}
+
+.machine-item {
+  display: grid;
+  background: white;
+  border: 1px solid #e3ecdf;
+  border-radius: 22px;
+  padding: 24px 16px;
+}
+
+.machine-card {
+  margin: 0 0 16px;
+  text-align: center;
+  max-width: 100%;
+}
+
+.machine-link {
+  text-decoration: none;
+  display: block;
+  width: 100%;
+  color: inherit;
+}
+
+.machine-card .machine-image {
+  display: block;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #f6f7f2;
+  padding: 8px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.machine-card h2 {
+  color: var(--blok-dark-green);
+  font-size: 24px;
+  font-weight: 700;
+  margin: 16px 0 4px;
+}
+
+.machine-card p {
+  margin: 0;
+  color: #647568;
+  font-size: 15px;
+}
+
+/* Machine status */
+
+.machine-card .machine-status {
+  display: inline-block;
+  color: #166534;
+  background-color: #dcfce7;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.machine-card .machine-status.out-of-service {
+  color: #b91c1c;
+  background-color: #fee2e2;
+}
+
+/* Admin buttons */
+
+.machine-item button {
+  width: 85%;
+  padding: 9px 14px;
+  margin: 8px auto 0;
+  border-radius: 9px;
+  font-weight: 500;
+}
+
+.machine-item .delete-button {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.machine-item .delete-button:hover {
+  background: #b91c1c;
+  color: white;
+}
+
+/* Machines overview header */
+
+.machines-page {
+  padding: 40px 20px;
+}
+
+.machines-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.machines-header h1 {
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--blok-dark-green);
+  margin-bottom: 8px;
+}
+
+.machines-header p {
+  color: #647568;
+  font-size: 17px;
+}
+
+/* Add machine form */
+
+.add-machine-card {
+  max-width: 550px;
+  margin: 0 auto 32px;
+  background-color: white;
+  border: 1px solid #dce8d8;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.add-machine-card summary {
+  background-color: var(--blok-green);
+  color: white;
+  padding: 14px 20px;
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.add-machine-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+}
+
+.add-machine-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-machine-form label {
+  font-weight: 600;
+  color: var(--blok-dark-green);
+}
+
+.add-machine-form input,
+.add-machine-form select {
+  padding: 12px;
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.add-machine-form button {
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.machine-image-placeholder {
+  width: 160px;
+  max-width: 100%;
+  height: 160px;
+  border-radius: 50%;
+  background-color: var(--blok-light-green);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  color: var(--blok-dark-green);
+}
+/* Machine schedule */
+
+/* Machine schedule */
+
+.machine-date {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.schedule-table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+
+.schedule-table th,
+.schedule-table td {
+  padding: 12px;
+  border: 1px solid #dce8d8;
+}
+
+.schedule-table th {
+  background-color: var(--blok-green);
+  color: white;
+}
 /* End machine time css */
-
-/* work at css */
-/* end work at css */
-
-/* About me css */
-/* end about me css */

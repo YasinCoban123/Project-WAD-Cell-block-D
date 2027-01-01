@@ -1,4 +1,4 @@
-import { ref, watch } from "vue";
+import { ref } from "vue";
 import berthaImage from "../assets/img/Bertha.jpeg";
 import SparkImage from "../assets/img/Spark.webp";
 import atlasImage from "../assets/img/Atlas.jpeg";
@@ -7,166 +7,125 @@ import pixelImage from "../assets/img/Pixel.jpg";
 import boltImage from "../assets/img/Bolt.jpg";
 import echoImage from "../assets/img/Echo.jpg";
 import stitchImage from "../assets/img/Stitch.png";
+import { useAPI } from "./UseAPI";
 
 enum MachineStatus {
   InService = "In service",
   OutOfService = "Out of service",
 }
+type Machine = {
+  id: number;
+  name: string;
+  type: string;
+  status: MachineStatus;
+  image: string | null;
+};
 
-const protectedMachineIds = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const machineImages: Record<number, string> = {
+  1: berthaImage,
+  2: SparkImage,
+  3: atlasImage,
+  4: atlasImage,
+  5: orbitImage,
+  6: pixelImage,
+  7: boltImage,
+  8: echoImage,
+  9: stitchImage,
+};
 
-const machines = ref([
-  {
-    id: 1,
-    name: "Bertha",
-    type: "Laser cutter",
-    image: berthaImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 2,
-    name: "Spark",
-    type: "Laser cutter",
-    image: SparkImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 3,
-    name: "Atlas",
-    type: "3D printer",
-    image: atlasImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 4,
-    name: "Nova",
-    type: "3D printer",
-    image: atlasImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 5,
-    name: "Orbit",
-    type: "3D printer",
-    image: orbitImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 6,
-    name: "Pixel",
-    type: "3D printer",
-    image: pixelImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 7,
-    name: "Bolt",
-    type: "3D printer",
-    image: boltImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 8,
-    name: "Echo",
-    type: "3D printer",
-    image: echoImage,
-    status: MachineStatus.InService,
-  },
-  {
-    id: 9,
-    name: "Stitch",
-    type: "Embroidery machine",
-    image: stitchImage,
-    status: MachineStatus.InService,
-  },
-]);
-const savedMachines = localStorage.getItem("machines");
-
-if (savedMachines !== null) {
-  machines.value = JSON.parse(savedMachines);
-}
-
-watch(
-  machines,
-  (latest) => {
-    localStorage.setItem("machines", JSON.stringify(latest));
-  },
-  { deep: true },
-);
-function handleAdd(name: string, type: string, image: File | null) {
-  if (image === null) {
-    alert("Choose an image first");
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    const imageUrl = reader.result as string;
-
-    machines.value.push({
-      id: Date.now(),
-      name: name,
-      type: type,
-      image: imageUrl,
-      status: MachineStatus.InService,
-    });
-  };
-
-  reader.readAsDataURL(image);
-}
-function changeMachineStatus(id: number) {
-  const machine = machines.value.find((ma) => ma.id === id);
-
-  if (!machine) return;
-
-  if (machine.status === MachineStatus.InService) {
-    machine.status = MachineStatus.OutOfService;
-  } else {
-    machine.status = MachineStatus.InService;
-  }
-}
-function deleteMachine(id: number) {
-  if (protectedMachineIds.includes(id)) {
-    alert("This machine cannot be deleted. Change its status instead.");
-    return;
-  }
-
-  machines.value = machines.value.filter((machine) => {
-    return machine.id !== id;
-  });
-}
+const machines = ref<Machine[]>([]);
 
 function getMachine(id: number) {
   return machines.value.find((machine) => machine.id === id);
 }
 
-async function fetchMachines() {
-  try {
-    const response = await fetch("http://localhost:3000/api/machines");
+export function useMachines() {
+  const { request } = useAPI();
 
-    if (!response.ok) {
-      throw new Error(`Could not load machines: ${response.status}`);
+  async function fetchMachines() {
+    try {
+      const machinesFromApi = await request<Machine[]>("/api/machines");
+
+      machines.value = machinesFromApi.map((machine) => {
+        return {
+          ...machine,
+          image: machine.image ?? machineImages[machine.id] ?? "",
+        };
+      });
+    } catch (error) {
+      console.error("Could not load machines:", error);
+    }
+  }
+  function handleAdd(name: string, type: string, image: File | null) {
+    if (image === null) {
+      alert("Choose an image first");
+      return;
     }
 
-    type MachineCard = (typeof machines.value)[number];
-    const machinesFromApi: Omit<MachineCard, "image">[] = await response.json();
+    const reader = new FileReader();
 
-    const serverIds = new Set(machinesFromApi.map((machine) => machine.id));
-    const localMachines = machines.value.filter((machine) => !serverIds.has(machine.id));
+    reader.onload = async () => {
+      const imageUrl = reader.result as string;
 
-    const machinesWithImages = machinesFromApi.map((machine) => {
-      const match = machines.value.find((item) => item.id === machine.id);
-      return { ...machine, image: match?.image ?? "" };
-    });
+      try {
+        const savedMachine = await request<Machine>("/api/machines", {
+          method: "POST",
+          body: JSON.stringify({
+            name,
+            type,
+            status: MachineStatus.InService,
+            image: imageUrl,
+          }),
+        });
+        machines.value.push({ ...savedMachine, image: savedMachine.image ?? imageUrl });
+      } catch (error) {
+        console.error(error);
+        alert("Could not add the machine.");
+      }
+    };
 
-    machines.value = [...machinesWithImages, ...localMachines];
-  } catch (error) {
-    console.error("Could not load machines:", error);
+    reader.readAsDataURL(image);
   }
-}
 
-export function useMachines() {
+  async function changeMachineStatus(id: number) {
+    const machine = getMachine(id);
+    if (!machine) return;
+
+    const status =
+      machine.status === MachineStatus.InService
+        ? MachineStatus.OutOfService
+        : MachineStatus.InService;
+
+    try {
+      const updatedMachine = await request<{ status: MachineStatus }>(`/api/machines/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+
+      machine.status = updatedMachine.status;
+    } catch (error) {
+      console.error("Could not change machine status:", error);
+      alert("Could not change machine status.");
+    }
+  }
+  async function deleteMachine(id: number) {
+    const confirmed = window.confirm("Are you sure you want to delete this machine?");
+
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await request<void>(`/api/machines/${id}`, {
+        method: "DELETE",
+      });
+
+      machines.value = machines.value.filter((machine) => machine.id !== id);
+    } catch (error) {
+      console.error("Could not delete machine:", error);
+      alert("Could not delete the machine.");
+    }
+  }
+
   return {
     machines,
     handleAdd,
