@@ -21,20 +21,34 @@ function handleSubmit() {
 </script>
 
 <template>
-  <h2>Add machine</h2>
-  <label for="machine-name">Machine name</label>
-  <input id="machine-name" type="text" v-model="newMachineName" />
-  <p>{{ newMachineName }}</p>
+  <form class="add-machine-form" @submit.prevent="handleSubmit">
+    <div class="form-group">
+      <label for="machine-name">Machine name</label>
+      <input
+        id="machine-name"
+        type="text"
+        v-model="newMachineName"
+        placeholder="Enter machine name"
+        required
+      />
+    </div>
 
-  <label for="machine-type">Machine type:</label>
-  <select id="machine-type" v-model="newMachineType">
-    <option value="Laser cutter">Laser cutter</option>
-    <option value="3D printer">3D printer</option>
-    <option value="Embroidery machine">Embroidery machine</option>
-  </select>
-  <p>{{ newMachineType }}</p>
-  <label for="machine-image">Machine image:</label>
-  <input id="machine-image" type="file" accept="image/*" @change="handleImageChange" />
-  <p v-if="newMachineImage">Selected image: {{ newMachineImage.name }}</p>
-  <button type="button" @click="handleSubmit">Add machine</button>
+    <div class="form-group">
+      <label for="machine-type">Machine type</label>
+      <select id="machine-type" v-model="newMachineType" required>
+        <option value="Laser cutter">Laser cutter</option>
+        <option value="3D printer">3D printer</option>
+        <option value="Embroidery machine">Embroidery machine</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="machine-image">Machine image</label>
+      <input id="machine-image" type="file" accept="image/*" @change="handleImageChange" required />
+
+      <p v-if="newMachineImage">Selected image: {{ newMachineImage.name }}</p>
+    </div>
+
+    <button type="submit">Add machine</button>
+  </form>
 </template>
