@@ -1,14 +1,14 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import { AppDataSource } from "../data-source.js";
-import { Machine } from "../models/machine.js";
 import { Session } from "../models/session.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { validateId } from "../middleware/validateId.js";
-import { isOverlapping } from "../utils/isOverlapping.js";
 import { hasConfirmedAttendance } from "../utils/hasConfirmedAttendance.js";
 import { Attendance } from "../models/attendance.js";
 import { requireSessionLeader } from "../middleware/requireSessionLeader.js";
+import { requireMachine } from "../middleware/requireMachine.js";
+import { isMachineAvailable } from "../utils/isMachineAvailable.js";
 
 const router = Router();
 
@@ -17,13 +17,14 @@ const MAX_PARTICIPANTS = 20;
 router.get(
   "/machines/:id/sessions",
   validateId,
+  requireMachine,
   async (req: Request, res: Response) => {
-    const machineId = Number(req.params.id);
+    const machine = res.locals.machine;
     const repo = AppDataSource.getRepository(Session);
 
     const sessions = await repo.find({
       where: {
-        machine: { id: machineId },
+        machine: { id: machine.id },
       },
       relations: { leader: true },
       select: {
@@ -33,6 +34,7 @@ router.get(
         leader: { id: true, name: true },
       },
     });
+
     return res.json(sessions);
   },
 );
@@ -41,32 +43,39 @@ router.post(
   "/machines/:id/sessions",
   requireAuth,
   validateId,
+  requireMachine,
   async (req: Request, res: Response) => {
-    const machineId = Number(req.params.id);
+    const machine = res.locals.machine;
     const user = res.locals.user;
     const date = req.body?.date;
     const durationMinutes = req.body?.durationMinutes;
 
-    const machineRepo = AppDataSource.getRepository(Machine);
-
-    const machine = await machineRepo.findOneBy({ id: machineId });
-
-    if (!machine) {
-      return res.status(404).json({ error: "Machine not found." });
+    if (machine.status === "Out of service") {
+      return res.status(409).json({
+        error: "This machine is out of service.",
+      });
     }
+
     if (typeof date !== "string" || Number.isNaN(Date.parse(date))) {
       return res.status(400).json({ error: "Invalid session date." });
     }
+
     const sessionDate = new Date(date);
 
     if (sessionDate <= new Date()) {
-      return res.status(400).json({ error: "Session must be in the future." });
+      return res.status(400).json({
+        error: "Session must be in the future.",
+      });
     }
+
     if (!Number.isSafeInteger(durationMinutes) || durationMinutes < 1) {
-      return res.status(400).json({ error: "Invalid session duration." });
+      return res.status(400).json({
+        error: "Invalid session duration.",
+      });
     }
+
     if (user.role !== "admin") {
-      const attended = await hasConfirmedAttendance(user.id, machineId);
+      const attended = await hasConfirmedAttendance(user.id, machine.id);
 
       if (!attended) {
         return res.status(403).json({
@@ -74,34 +83,32 @@ router.post(
         });
       }
     }
-    const sessionRepo = AppDataSource.getRepository(Session);
 
-    const existingSessions = await sessionRepo.find({
-      where: {
-        machine: { id: machineId },
-      },
-    });
+    const sessionEnd = new Date(
+      sessionDate.getTime() + durationMinutes * 60 * 1000,
+    );
 
-    const newStart = sessionDate.getTime();
-    const newEnd = newStart + durationMinutes * 60 * 1000;
+    const available = await isMachineAvailable(
+      machine.id,
+      sessionDate,
+      sessionEnd,
+    );
 
-    for (const session of existingSessions) {
-      const existingStart = session.date.getTime();
-      const existingEnd = existingStart + session.durationMinutes * 60 * 1000;
-
-      if (isOverlapping(newStart, newEnd, existingStart, existingEnd)) {
-        return res.status(409).json({
-          error: "This machine already has a session during that time.",
-        });
-      }
+    if (!available) {
+      return res.status(409).json({
+        error: "This machine is unavailable during that time.",
+      });
     }
 
+    const sessionRepo = AppDataSource.getRepository(Session);
+
     const session = sessionRepo.create({
-      machine: machine,
+      machine: { id: machine.id },
       leader: { id: user.id },
       date: sessionDate,
-      durationMinutes: durationMinutes,
+      durationMinutes,
     });
+
     const savedSession = await sessionRepo.save(session);
 
     return res.status(201).json(savedSession);
@@ -245,6 +252,7 @@ router.get(
   "/machines/:id/my-attendance",
   requireAuth,
   validateId,
+  requireMachine,
   async (req: Request, res: Response) => {
     const machineId = Number(req.params.id);
     const userId = res.locals.user.id;

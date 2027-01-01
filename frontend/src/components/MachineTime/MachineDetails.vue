@@ -6,6 +6,9 @@ import type {
   MyAttendance,
 } from "../../composables/useMachineSessions";
 import { useAuth } from "../../composables/UseAuth";
+import type { MachineBooking } from "../../composables/useMachineBookings";
+
+const selectedDate = ref("");
 
 const { userId, isLoggedIn } = useAuth();
 const props = defineProps<{
@@ -14,6 +17,8 @@ const props = defineProps<{
   sessions?: MachineSession[];
   participantsBySession: Record<number, Participant[]>;
   myAttendances: MyAttendance[];
+  bookings: MachineBooking[];
+  activeTab: "sessions" | "bookings";
 }>();
 
 const emit = defineEmits<{
@@ -21,7 +26,7 @@ const emit = defineEmits<{
   viewParticipants: [sessionId: number];
   confirmAttendance: [sessionId: number, attendanceId: number];
 }>();
-const selectedDate = ref("");
+
 const currentTime = ref(Date.now());
 let timer: number;
 
@@ -65,10 +70,12 @@ function getMyAttendance(sessionId: number) {
 }
 const filteredSessions = computed(() => {
   const sessions = props.sessions ?? [];
+
   return sessions.filter((session) => {
     return formatDate(session.date) === selectedDate.value;
   });
 });
+
 const sessionDates = computed(() => {
   const dates: string[] = [];
 
@@ -79,87 +86,100 @@ const sessionDates = computed(() => {
       dates.push(date);
     }
   }
+
   return dates;
 });
 </script>
 
 <template>
-  <h1>{{ name }}</h1>
-  <p>Type: {{ type }}</p>
-  <h2>Training sessions</h2>
-  <p v-if="sessionDates.length === 0">No training sessions available yet.</p>
-  <div v-else>
-    <label for="session-day">Training dates:</label>
+  <!-- Training sessions -->
+  <div v-if="activeTab === 'sessions'">
+    <h2>Training sessions</h2>
 
-    <select id="session-day" v-model="selectedDate">
-      <option value="" disabled>Choose a date</option>
-      <option v-for="date in sessionDates" :key="date" :value="date">
-        {{ date }}
-      </option>
-    </select>
-  </div>
-  <div class="session-list">
-    <details v-for="session in filteredSessions" :key="session.id" class="session-card">
-      <summary>Date: {{ formatDate(session.date) }} at {{ formatTime(session.date) }}</summary>
-      <p>Leader: {{ session.leader.name }}</p>
-      <p>Duration: {{ session.durationMinutes }} minutes</p>
-      <button
-        v-if="
-          isLoggedIn &&
-          userId !== session.leader.id &&
-          !hasSessionStarted(session) &&
-          !getMyAttendance(session.id)
-        "
-        type="button"
-        @click="emit('join', session.id)"
-      >
-        Join
-      </button>
-      <div v-if="isLoggedIn && getMyAttendance(session.id)" class="attendance-status">
-        <span v-if="getMyAttendance(session.id)?.confirmed" class="confirmed">
-          Attendance confirmed
-        </span>
+    <p v-if="sessionDates.length === 0">No training sessions available yet.</p>
 
-        <span v-else-if="hasSessionEnded(session)" class="pending"> Pending confirmation </span>
+    <div v-else>
+      <label for="session-day">Training dates:</label>
 
-        <span v-else class="registered"> Registered </span>
-      </div>
-      <button
-        v-if="userId === session.leader.id"
-        type="button"
-        @click="emit('viewParticipants', session.id)"
-      >
-        View participants
-      </button>
-      <div v-if="participantsBySession[session.id]" class="participants">
-        <h3>Participants ({{ participantsBySession[session.id]?.length ?? 0 }}/20)</h3>
+      <select id="session-day" v-model="selectedDate">
+        <option value="" disabled>Choose a date</option>
 
-        <p v-if="participantsBySession[session.id]?.length === 0">No participants yet.</p>
+        <option v-for="date in sessionDates" :key="date" :value="date">
+          {{ date }}
+        </option>
+      </select>
+    </div>
 
-        <div
-          v-for="participant in participantsBySession[session.id]"
-          :key="participant.id"
-          class="participant-row"
+    <div class="session-list">
+      <details v-for="session in filteredSessions" :key="session.id" class="session-card">
+        <summary>Date: {{ formatDate(session.date) }} at {{ formatTime(session.date) }}</summary>
+
+        <p>Leader: {{ session.leader.name }}</p>
+        <p>Duration: {{ session.durationMinutes }} minutes</p>
+
+        <button
+          v-if="
+            isLoggedIn &&
+            userId !== session.leader.id &&
+            !hasSessionStarted(session) &&
+            !getMyAttendance(session.id)
+          "
+          type="button"
+          @click="emit('join', session.id)"
         >
-          <span>{{ participant.user.name }}</span>
+          Join
+        </button>
 
-          <span :class="participant.confirmed ? 'confirmed' : 'pending'">
-            {{ participant.confirmed ? "Confirmed" : "Pending" }}
+        <!-- Attendance status -->
+        <div v-if="isLoggedIn && getMyAttendance(session.id)" class="attendance-status">
+          <span v-if="getMyAttendance(session.id)?.confirmed" class="confirmed">
+            Attendance confirmed
           </span>
 
-          <button
-            v-if="!participant.confirmed && hasSessionEnded(session)"
-            class="confirm-button"
-            type="button"
-            @click="emit('confirmAttendance', session.id, participant.id)"
-          >
-            Confirm
-          </button>
+          <span v-else-if="hasSessionEnded(session)" class="pending"> Pending confirmation </span>
+
+          <span v-else class="registered">Registered</span>
         </div>
-      </div>
-    </details>
+
+        <!-- Session leader -->
+        <button
+          v-if="isLoggedIn && userId === session.leader.id"
+          type="button"
+          @click="emit('viewParticipants', session.id)"
+        >
+          View participants
+        </button>
+
+        <div
+          v-if="isLoggedIn && userId === session.leader.id && participantsBySession[session.id]"
+          class="participants"
+        >
+          <h3>Participants ({{ participantsBySession[session.id]?.length ?? 0 }}/20)</h3>
+
+          <p v-if="participantsBySession[session.id]?.length === 0">No participants yet.</p>
+
+          <div
+            v-for="participant in participantsBySession[session.id]"
+            :key="participant.id"
+            class="participant-row"
+          >
+            <span>{{ participant.user.name }}</span>
+
+            <span :class="participant.confirmed ? 'confirmed' : 'pending'">
+              {{ participant.confirmed ? "Confirmed" : "Pending" }}
+            </span>
+
+            <button
+              v-if="!participant.confirmed && hasSessionEnded(session)"
+              class="confirm-button"
+              type="button"
+              @click="emit('confirmAttendance', session.id, participant.id)"
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
   </div>
-  <nav>
-    <RouterLink to="/MachineTime">Back to machines</RouterLink>
-  </nav>
 </template>
