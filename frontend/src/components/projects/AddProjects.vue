@@ -82,15 +82,19 @@ const submitProject = async () => {
 
 <template>
       <Navbar/>
+    <div class="add-project-center">
   <h1>Projects</h1>
-  <p>On this page you can create your own projects.</p>
+  <h2>On this page you can create your own projects.</h2>
 
   <div v-if="hasActive" class="warning">
     <p>Je hebt al een actief project. Publiceer dat eerst voordat je een nieuw project aanmaakt.</p>
+    <button @click="router.push('/my-projects')">Ga naar mijn projecten</button>
   </div>
 
   <div v-else class="upload-section">
-    <div>Upload your project!</div>
+    <div class="upload-header">
+      <h3>Upload your project!</h3>
+    </div>
     <form @submit.prevent="submitProject">
       <label for="project_name">Project Name:</label>
       <input type="text" id="project_name" v-model="projectName" required><br><br>
@@ -131,10 +135,24 @@ const submitProject = async () => {
 
     </form>
   </div>
+  </div>
     <Footer/>
 </template>
 
 
 
 <style scoped>
+
+.add-project-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.upload-header {
+  text-align: center;
+
+}
 </style>
