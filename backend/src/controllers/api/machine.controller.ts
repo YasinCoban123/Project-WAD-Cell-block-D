@@ -2,8 +2,11 @@ import type { Request, Response } from "express";
 import { AppDataSource } from "../../data-source.js";
 import { Machine } from "../../models/machine.js";
 import { initialMachines } from "../../seeds/machines.js";
-
+import type { CreateMachineDto } from "../../dtos/createMachineDto.js";
+import { validateCreateMachine } from "../../dtos/createMachineDto.js";
 const machineRepository = AppDataSource.getRepository(Machine);
+import type { UpdateMachineStatusDto } from "../../dtos/updateMachineStatusDto.js";
+import { validateUpdateMachineStatus } from "../../dtos/updateMachineStatusDto.js";
 
 export async function getMachines(req: Request, res: Response) {
   const machines = await machineRepository.find();
@@ -11,31 +14,21 @@ export async function getMachines(req: Request, res: Response) {
 }
 
 export async function createMachine(req: Request, res: Response) {
-  const name = req.body?.name;
+  const validation = validateCreateMachine(req.body);
 
-  if (typeof name !== "string" || name.trim() === "") {
-    return res.status(400).json({ error: "Machine name is required." });
-  }
-  const type = req.body?.type;
-
-  if (typeof type !== "string" || type.trim() === "") {
-    return res.status(400).json({ error: "Machine type is required." });
+  if (!validation.isValid) {
+    return res.status(400).json({
+      error: validation.errors[0],
+    });
   }
 
-  const status = req.body?.status;
-  const image = req.body?.image ?? null;
-  if (status !== "In service" && status !== "Out of service") {
-    return res.status(400).json({ error: "Invalid machine status." });
-  }
-  if (image !== null && typeof image !== "string") {
-    return res.status(400).json({ error: "Invalid image." });
-  }
+  const dto: CreateMachineDto = req.body;
 
   const machine = machineRepository.create({
-    name: name.trim(),
-    type: type.trim(),
-    status,
-    image,
+    name: dto.name.trim(),
+    type: dto.type.trim(),
+    status: dto.status,
+    image: dto.image ?? null,
   });
   const saved = await machineRepository.save(machine);
   return res.status(201).json(saved);
@@ -43,19 +36,26 @@ export async function createMachine(req: Request, res: Response) {
 
 export async function updateMachineStatus(req: Request, res: Response) {
   const id = Number(req.params.id);
-  const status = req.body?.status;
+  const validation = validateUpdateMachineStatus(req.body);
 
-  if (status !== "In service" && status !== "Out of service") {
-    return res.status(400).json({ error: "Invalid machine status." });
+  if (!validation.isValid) {
+    return res.status(400).json({
+      error: validation.errors[0],
+    });
   }
+
+  const dto: UpdateMachineStatusDto = req.body;
 
   const machine = await machineRepository.findOneBy({ id });
 
   if (!machine) {
-    return res.status(404).json({ error: "Machine not found." });
+    return res.status(404).json({
+      error: "Machine not found.",
+    });
   }
 
-  machine.status = status;
+  machine.status = dto.status;
+
   const savedMachine = await machineRepository.save(machine);
   return res.status(200).json(savedMachine);
 }
