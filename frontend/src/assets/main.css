@@ -24,6 +24,10 @@ a,
 body {
   color: darkslategrey;
   background-color: rgb(254, 235, 208);
+
+  /* color: #243447;
+  background-color: #f5f7fa; */
+
   /* background-image: url("more-bullets.gif");
   background-repeat: no-repeat, repeat;
     background-size: cover; Resize the background image to cover the entire container */
@@ -56,6 +60,8 @@ main {
 
 #upper-nav {
   background: rgb(251, 145, 31);
+
+  /* background: #f97316; */
   height: 80px;
   color: black;
 }
@@ -65,6 +71,7 @@ main {
 }
 
 #navbar {
+  /* background: #f97316; */
   background: linear-gradient(to bottom, rgb(251, 145, 31), rgb(254, 235, 208));
   height: 60px;
   color: black;
@@ -99,92 +106,25 @@ a:active {
   border: 2px solid darkslategrey;
 } */
 
-.session-card {
-  /* background-color: white;
-  border: 4px double #fb911f; */
-  /* border: 3px solid transparent; */
-
-  background:
-    linear-gradient(white, rgb(168, 126, 47)) padding-box,
-    linear-gradient(135deg, #fb911f, #7c3aed) border-box;
-  border-radius: 30px;
-  padding: 16px;
-  margin-top: 16px;
-  max-width: 300px;
-  margin-bottom: 16px;
-}
-
-.machine-card {
-  max-width: 220px;
-  margin-top: 24px;
-  margin-bottom: 8px;
-  text-align: center;
-}
-
-.machine-card .machine-image {
-  width: 180px;
-  height: 180px;
-  object-fit: contain;
-  border: none;
-  border-radius: 50%;
-  background-color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  display: block;
-  margin: 0 auto;
-}
-
-.machine-card h2 {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 12px 0 1px;
-}
-
-.machine-card p {
-  font-size: 16px;
-  color: #526666;
-  margin: 0;
-}
-
-.machine-link {
-  display: block;
-  width: fit-content;
-  text-decoration: none;
-  color: inherit;
-}
-
-.machine-card .machine-status {
-  color: #166534;
-  font-weight: 700;
-}
-
-.machine-card .machine-status.out-of-service {
-  color: #b91c1c;
-}
-
-.session-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-start;
-}
-
-.machine-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: flex-start;
-  padding-bottom: 32px;
-}
-.machine-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#footer {
-  background-color: rgb(251, 145, 31);
+/* #footer {
+  background-color: #f97316;
   height: 150px;
   margin-top: auto;
+} */
+#footer {
+  /* background-color: #f97316; */
+  background-color: #344e41;
+  height: 150px;
+  margin-top: auto;
+  color: white;
+}
+
+#footer a {
+  color: white;
+}
+
+#footer a:hover {
+  color: #dad7cd;
 }
 
 /* End main css */
@@ -301,6 +241,674 @@ a:active {
 /* End Projects css */
 
 /* Machine-time css */
+.session-card {
+  background:
+    linear-gradient(white, rgb(168, 126, 47)) padding-box,
+    linear-gradient(135deg, #fb911f, #7c3aed) border-box;
+  border-radius: 30px;
+  padding: 16px;
+  margin-top: 16px;
+  max-width: 300px;
+  margin-bottom: 16px;
+}
+
+/* .session-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+  max-width: 300px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+} */
+
+.machine-card {
+  max-width: 220px;
+  margin-top: 24px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.machine-card .machine-image {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  border: none;
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  display: block;
+  margin: 0 auto;
+}
+
+.machine-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 12px 0 1px;
+}
+
+.machine-card p {
+  font-size: 16px;
+  color: #526666;
+  margin: 0;
+}
+
+.machine-link {
+  display: block;
+  width: fit-content;
+  text-decoration: none;
+  color: inherit;
+}
+
+.machine-card .machine-status {
+  color: #166534;
+  font-weight: 700;
+}
+
+.machine-card .machine-status.out-of-service {
+  color: #b91c1c;
+}
+
+.session-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.machine-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  padding-bottom: 32px;
+}
+.machine-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.session-card .participants {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: white;
+  border-radius: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.participants h3 {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.participant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.participant-row:last-child {
+  border-bottom: none;
+}
+
+.participants .confirmed,
+.participants .pending {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.participants .confirmed {
+  color: #15803d;
+  background-color: #dcfce7;
+}
+
+.participants .pending {
+  color: #92400e;
+  background-color: #fef3c7;
+}
+
+.participants .confirm-button {
+  background-color: #15803d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.participants .confirm-button:hover {
+  background-color: #166534;
+}
+.attendance-status {
+  margin-top: 12px;
+}
+
+.attendance-status span {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.attendance-status .registered {
+  color: #1d4ed8;
+  background-color: #dbeafe;
+}
+
+.attendance-status .pending {
+  color: #92400e;
+  background-color: #fef3c7;
+}
+
+.attendance-status .confirmed {
+  color: #15803d;
+  background-color: #dcfce7;
+}
+/* End machine time css */
+
+/* work at css */
+/* end work at css */
+
+/* About me css */
+/* end about me css */
+
+/* ==========================================
+   VERSION 2 — Green Theme
+   ========================================== */
+
+@import "./base.css";
+
+/* #app {
+  width: 100%;
+  min-height: 100vh;
+  font-weight: normal;
+}
+
+a,
+.green {
+  text-decoration: none;
+  color: hsla(160, 100%, 37%, 1);
+  transition: 0.4s;
+  padding: 3px;
+}
+
+@media (hover: hover) {
+  a:hover {
+    background-color: hsla(160, 100%, 37%, 0.2);
+  }
+} */
+
+/* Main css */
+:root {
+  --blok-green: #3a5a40;
+  --blok-dark-green: #344e41;
+  --blok-background: #f6f7f2;
+  --blok-text: #283618;
+  --blok-link-hover: #dad7cd;
+  --blok-light-green: #e3ecdf;
+}
+
+body {
+  /* color: darkslategrey;
+  background-color: rgb(254, 235, 208); */
+
+  /* color: #243447;
+  background-color: #f5f7fa; */
+
+  color: var(--blok-text);
+  background-color: var(--blok-background);
+
+  /* background-image: url("more-bullets.gif");
+  background-repeat: no-repeat, repeat;
+    background-size: cover; Resize the background image to cover the entire container */
+
+  margin: 0;
+  padding: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    "Open Sans",
+    "Helvetica Neue",
+    sans-serif;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  padding-left: 30px;
+}
+
+#upper-nav {
+  display: flex;
+  align-items: center;
+  /* background: rgb(251, 145, 31); */
+  /* background: #f97316; */
+  background: var(--blok-green);
+  height: 80px;
+  /* color: black; */
+  color: white;
+}
+
+#img-logo {
+  margin-left: 30px;
+}
+
+#navbar {
+  /* background: #f97316; */
+  /* background: linear-gradient(to bottom, rgb(251, 145, 31), rgb(254, 235, 208)); */
+  background: var(--blok-green);
+  height: 60px;
+  /* color: black; */
+  color: white;
+}
+
+#nav-links {
+  display: flex;
+  justify-content: center;
+}
+
+a:hover,
+a:visited,
+a:link,
+a:active {
+  text-decoration: none;
+}
+
+#navbar img {
+  margin-top: 15px;
+  margin-left: 30px;
+}
+
+#nav-links ul {
+  list-style: none;
+  /* text-decoration: n; */
+  /* color: black; */
+  color: white;
+  display: flex;
+  gap: 10px;
+}
+
+/* .machine-image {
+  border: 2px solid darkslategrey;
+} */
+
+/* #footer {
+  background-color: #f97316;
+  height: 150px;
+  margin-top: auto;
+} */
+
+/* The app selector takes precedence over the scoped color in Footer.vue. */
+#app #footer {
+  /* background-color: #f97316; */
+  /* background-color: rgb(251, 145, 31); */
+  background-color: var(--blok-dark-green);
+  min-height: 150px;
+  margin-top: auto;
+  color: white;
+}
+
+#upper-nav a,
+#navbar a,
+#footer a {
+  color: white;
+}
+
+#upper-nav a:hover,
+#navbar a:hover,
+#footer a:hover {
+  color: var(--blok-link-hover);
+}
+
+/* End main css */
+
+/* Tools css */
+#img-tools {
+  height: 300px;
+  width: 300px;
+  border: 10px solid black;
+  background-color: white;
+}
+
+.Tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 100px;
+  font-size: 10px;
+}
+
+#Titel {
+  display: flex;
+  font-size: 50px;
+  justify-content: center;
+}
+
+/* End tools css */
+
+/* Materials css */
+
+.section-1 {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 50px;
+}
+
+.section-1 div {
+  /* background-color: rgb(251, 145, 31); */
+  background-color: var(--blok-light-green);
+  margin: 10px;
+  height: 400px;
+  width: 400px;
+  /* border: 4px dotted #28006c; */
+  border: 4px dotted var(--blok-green);
+  font-size: 18px;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+}
+
+#beware {
+  font-weight: bold;
+}
+
+.section-2 {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 35px;
+  padding-left: 180px;
+  padding-right: 180px;
+}
+
+.section-2 table {
+  /* border: 2px solid rgb(251, 145, 31); */
+  border: 2px solid var(--blok-green);
+  border-radius: 10px;
+}
+
+.section-2 table td,
+.section-2 table th {
+  /* border: 1px solid rgb(251, 145, 31); */
+  border: 1px solid var(--blok-green);
+}
+
+#h1-materials-1 {
+  display: flex;
+  justify-content: center;
+}
+
+.material-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  padding-top: 40px;
+  /* padding-bottom: 30; */
+  padding-bottom: 30px;
+}
+
+#img-materials-4 {
+  height: 220px;
+  width: 220px;
+  /* border: 8px solid #fb911f; */
+  border: 8px solid var(--blok-green);
+  border-radius: 40px;
+}
+
+.product-section {
+  display: flex;
+  justify-content: center;
+  gap: 100px;
+  padding: 40px;
+}
+
+.product-section img {
+  height: 500px;
+  width: 500px;
+  /* border: 4px solid #fb911f; */
+  border: 4px solid var(--blok-green);
+  border-radius: 15px;
+}
+
+#second-product-sect {
+  padding-right: 100px;
+  padding-left: 100px;
+}
+
+/* End materials css */
+
+/* Projects css */
+/* End Projects css */
+
+/* Machine-time css */
+/* .session-card {
+  background:
+    linear-gradient(white, rgb(168, 126, 47)) padding-box,
+    linear-gradient(135deg, #fb911f, #7c3aed) border-box;
+  border-radius: 30px;
+  padding: 16px;
+  margin-top: 16px;
+  max-width: 300px;
+  margin-bottom: 16px;
+} */
+
+.session-card {
+  background: linear-gradient(135deg, #ffffff, #dcebd8);
+  border: 1px solid #b7cfb2;
+  border-left: 5px solid #3a5a40;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+  max-width: 300px;
+  box-shadow: 0 4px 12px rgba(58, 90, 64, 0.12);
+  transition: box-shadow 0.2s ease;
+}
+
+.session-card:hover {
+  box-shadow: 0 6px 18px rgba(58, 90, 64, 0.25);
+}
+
+.session-card summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #344e41;
+}
+
+.session-card > button,
+.session-list ~ h2 ~ button {
+  background-color: var(--blok-green);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.session-card > button:hover,
+.session-list ~ h2 ~ button:hover {
+  background-color: var(--blok-dark-green);
+}
+
+.session-list + nav a {
+  color: var(--blok-green);
+}
+
+.session-list + nav a:hover {
+  text-decoration: underline;
+}
+
+.machine-card {
+  max-width: 220px;
+  margin-top: 24px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.machine-card .machine-image {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  border: none;
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  display: block;
+  margin: 0 auto;
+}
+
+.machine-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 12px 0 1px;
+}
+
+.machine-card p {
+  font-size: 16px;
+  color: #526666;
+  margin: 0;
+}
+
+.machine-link {
+  display: block;
+  width: fit-content;
+  text-decoration: none;
+  color: inherit;
+}
+
+.machine-card .machine-status {
+  color: #166534;
+  font-weight: 700;
+}
+
+.machine-card .machine-status.out-of-service {
+  color: #b91c1c;
+}
+
+.session-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.machine-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  padding-bottom: 32px;
+}
+
+.machine-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.session-card .participants {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: white;
+  border-radius: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.participants h3 {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.participant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.participant-row:last-child {
+  border-bottom: none;
+}
+
+.participants .confirmed,
+.participants .pending {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.participants .confirmed {
+  color: #15803d;
+  background-color: #dcfce7;
+}
+
+.participants .pending {
+  color: #92400e;
+  background-color: #fef3c7;
+}
+
+.participants .confirm-button {
+  background-color: #15803d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.participants .confirm-button:hover {
+  background-color: #166534;
+}
+
+.attendance-status {
+  margin-top: 12px;
+}
+
+.attendance-status span {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.attendance-status .registered {
+  color: #1d4ed8;
+  background-color: #dbeafe;
+}
+
+.attendance-status .pending {
+  color: #92400e;
+  background-color: #fef3c7;
+}
+
+.attendance-status .confirmed {
+  color: #15803d;
+  background-color: #dcfce7;
+}
 /* End machine time css */
 
 /* work at css */

@@ -8,6 +8,7 @@ import { validateId } from "../middleware/validateId.js";
 import { isOverlapping } from "../utils/isOverlapping.js";
 import { hasConfirmedAttendance } from "../utils/hasConfirmedAttendance.js";
 import { Attendance } from "../models/attendance.js";
+import { requireSessionLeader } from "../middleware/requireSessionLeader.js";
 
 const router = Router();
 
@@ -171,6 +172,98 @@ router.post(
     const savedAttendance = await attendanceRepo.save(attendance);
 
     return res.status(201).json(savedAttendance);
+  },
+);
+
+router.get(
+  "/sessions/:id/attendance",
+  requireAuth,
+  validateId,
+  requireSessionLeader,
+  async (req: Request, res: Response) => {
+    const sessionId = res.locals.session.id;
+    const attendanceRepo = AppDataSource.getRepository(Attendance);
+
+    const participants = await attendanceRepo.find({
+      where: {
+        session: { id: sessionId },
+      },
+      relations: { user: true },
+      select: {
+        id: true,
+        confirmed: true,
+        user: { id: true, name: true },
+      },
+    });
+
+    return res.json(participants);
+  },
+);
+
+router.patch(
+  "/sessions/:id/attendance/:attendanceId",
+  requireAuth,
+  validateId,
+  requireSessionLeader,
+  async (req: Request, res: Response) => {
+    const session = res.locals.session;
+    const attendanceId = Number(req.params.attendanceId);
+    if (!Number.isSafeInteger(attendanceId) || attendanceId < 1) {
+      return res.status(400).json({
+        error: "Invalid attendance ID.",
+      });
+    }
+    const sessionEnd =
+      session.date.getTime() + session.durationMinutes * 60 * 1000;
+
+    if (Date.now() < sessionEnd) {
+      return res.status(409).json({
+        error: "You can only confirm attendance after the session has ended.",
+      });
+    }
+    const attendanceRepo = AppDataSource.getRepository(Attendance);
+
+    const attendance = await attendanceRepo.findOneBy({
+      id: attendanceId,
+      session: { id: session.id },
+    });
+
+    if (!attendance) {
+      return res.status(404).json({
+        error: "Attendance record not found.",
+      });
+    }
+    attendance.confirmed = true;
+
+    const savedAttendance = await attendanceRepo.save(attendance);
+
+    return res.status(200).json(savedAttendance);
+  },
+);
+
+router.get(
+  "/machines/:id/my-attendance",
+  requireAuth,
+  validateId,
+  async (req: Request, res: Response) => {
+    const machineId = Number(req.params.id);
+    const userId = res.locals.user.id;
+
+    const attendanceRepo = AppDataSource.getRepository(Attendance);
+    const attendances = await attendanceRepo.find({
+      where: {
+        user: { id: userId },
+        session: { machine: { id: machineId } },
+      },
+      relations: { session: true },
+      select: {
+        id: true,
+        confirmed: true,
+        session: { id: true },
+      },
+    });
+
+    return res.json(attendances);
   },
 );
 

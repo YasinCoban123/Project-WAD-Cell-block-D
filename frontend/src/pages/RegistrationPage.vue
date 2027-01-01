@@ -1,43 +1,42 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import Navbar from '../components/Navbar.vue'
-import Footer from '../components/Footer.vue'
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import Navbar from "../components/Navbar.vue";
+import Footer from "../components/Footer.vue";
 
-const username = ref('')
-const email = ref('')
-const password = ref('')
-const router = useRouter()
-const errorMessage = ref('')
+const username = ref("");
+const email = ref("");
+const password = ref("");
+const router = useRouter();
+const errorMessage = ref("");
 
 async function handleRegister() {
-  errorMessage.value = ''
+  errorMessage.value = "";
   try {
-    const response = await fetch('http://localhost:3000/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const response = await fetch("http://localhost:3000/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         username: username.value,
         email: email.value,
         password: password.value,
       }),
-    })
+    });
 
     if (!response.ok) {
-      const data = await response.json()
-      throw new Error(data.message || 'Registration failed')
+      const data = await response.json();
+      throw new Error(data.message || "Registration failed");
     }
 
-    router.push('/')
+    router.push("/");
   } catch (error) {
-    console.error('Registration failed:', error)
-    errorMessage.value = error instanceof Error ? error.message : 'Registration failed'
+    console.error("Registration failed:", error);
+    errorMessage.value = error instanceof Error ? error.message : "Registration failed";
   }
 }
 </script>
 <template>
-    <Navbar
-    />
+  <Navbar />
   <div class="login-container">
     <h2>Register</h2>
     <form @submit.prevent="handleRegister()">
@@ -59,26 +58,29 @@ async function handleRegister() {
       {{ errorMessage }}
     </div>
   </div>
-    <Footer
-        />
+  <Footer />
 </template>
 
 <style scoped>
-    .login-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    top: 20vh;
-    max-width: 400px;
-    margin: 0 auto;
-    padding: 2rem;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    background-color: rgb(251, 145, 31);
-    }
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  top: 20vh;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  /* Version 1 */
+  /* background-color: rgb(251, 145, 31); */
 
-  .error-message {
-    color: red;
-  }
+  /* Version 2 */
+  background-color: var(--blok-light-green);
+}
+
+.error-message {
+  color: red;
+}
 </style>
