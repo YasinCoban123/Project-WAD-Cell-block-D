@@ -6,13 +6,21 @@ const API_PATH = '/api/projects';
 
 const projects = ref<ProjectType[]>([]);
 const editingProject = ref<ProjectType | null>(null);
+const myProjects = ref<ProjectType[]>([]);
 
 export function useProjects() {
   const { request } = useAPI();
 
-  const fetchProjects = async () => {
-    projects.value = await request<ProjectType[]>(API_PATH);
+  const fetchProjects = async (search = '') => {
+    const query = search ? `?search=${encodeURIComponent(search)}` : '';
+    projects.value = await request<ProjectType[]>(`${API_PATH}${query}`);
   };
+
+
+  const fetchMyProjects = async () => {
+    myProjects.value = await request<ProjectType[]>(`${API_PATH}/mine`);
+  };
+
 
   const addProject = async (projectData: Omit<ProjectType, 'id'>) => {
     const saved = await request<ProjectType>(API_PATH, {
@@ -20,11 +28,13 @@ export function useProjects() {
       body: JSON.stringify(projectData),
     });
     projects.value.push(saved);
+    myProjects.value.push(saved);
   };
 
   const deleteProjects = async (id: number) => {
     await request(`${API_PATH}/${id}`, { method: 'DELETE' });
-    projects.value = projects.value.filter(p => p.id !== id)
+    projects.value = projects.value.filter(p => p.id !== id);
+    myProjects.value = myProjects.value.filter(p => p.id !== id);
   }
 
   const updateProjects = async (project: ProjectType) => {
@@ -35,6 +45,10 @@ export function useProjects() {
     const index = projects.value.findIndex(p => p.id === project.id);
     if (index !== -1) {
       projects.value[index] = updated;
+    }
+    const myIndex = myProjects.value.findIndex(p => p.id === project.id);
+    if (myIndex !== -1) {
+      myProjects.value[myIndex] = updated;
     }
   }
 
@@ -55,6 +69,8 @@ const cancelEdit = () => {
   return {
     projects,
     editingProject,
+    myProjects,
+    fetchMyProjects,
     fetchProjects,
     addProject,
     deleteProjects,

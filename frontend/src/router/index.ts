@@ -3,7 +3,6 @@ import Home from "../components/Home.vue";
 import about from "@/components/AboutMe/about.vue";
 import Projects from "../components/projects/Projects.vue";
 import AddProjects from "../components/projects/AddProjects.vue";
-import RateProjects from "../components/projects/RateProjects.vue";
 import Materials from "../components/materials/Materials.vue";
 import MaterialDetailPage from "../components/materials/MaterialDetailPage.vue";
 import machines from "../components/MachineTime/machines.vue";
@@ -32,15 +31,6 @@ const router = createRouter({
     {
       path: "/add-project",
       component: AddProjects,
-    },
-    {
-      path: "/all-projects",
-      name: "all-projects",
-      component: () => import("../components/projects/AllProjects.vue"),
-    },
-    {
-      path: "/rate-projects",
-      component: RateProjects,
     },
     {
       path: "/materials",
@@ -77,6 +67,11 @@ const router = createRouter({
     {
       path: "/register",
       component: RegistrationPage,
+    },
+    {
+      path: "/my-projects",
+      name: "my-projects",
+      component: () => import("../components/projects/MyProjects.vue"),
     }
   ],
 });

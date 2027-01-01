@@ -1,5 +1,5 @@
 <script setup lang ="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import type { ProjectType } from '../../types/ProjectType';
 import { useProjects } from '../../composables/useProjects.ts';
 import { onMounted } from 'vue';
@@ -17,33 +17,69 @@ const {
   fetchProjects,
 } = useProjects();
 
+
+
+const search = ref('');
+const currentPage = ref(1);
+const perPage = 10;
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(projects.value.length / perPage))
+);
+
+const paginatedProjects = computed(() => {
+  const start = (currentPage.value - 1) * perPage;
+  return projects.value.slice(start, start + perPage);
+});
+
+const handleSearch = async () => {
+  currentPage.value = 1;
+  await fetchProjects(search.value);
+};
+
 onMounted(fetchProjects)
 
 </script>
-
 <template>
-        <Navbar/>
-        <h1>Projects</h1>
-        <p>On this page you can find inspiring projects of everyone who used Blok D utensils.</p>
-        <div class="projects-grid">
-            <div v-for="project in projects.filter((p) => p.status === 'published')" :key="project.id" class="project-card">
-            <h3>{{ project.name }}</h3>
-            <p>{{ project.description }}</p>
-            <a :href="project.webAddress" target="_blank">{{ project.webAddress }}</a>
-            </div>
-        </div>
+    <Navbar />
+    <h1 class="projects-title">Projects</h1>
+    <p class="projects-title">On this page you can find inspiring projects of everyone who used Blok D utensils.</p>
 
-        <nav class="sidebar">
-            <ul>
-                <li><router-link to="/add-project" class="addprojectbtn">Add Your Project</router-link></li>
-                <li><router-link to="/rate-projects" class="rating">Rate Projects</router-link></li>
-                <li><router-link to="/all-projects" class="allprojects">All Projects</router-link></li>
-            </ul>
-        </nav>
-  <Footer/>
+    <form @submit.prevent="handleSearch" class="search-bar">
+        <input v-model="search" type="search" placeholder="Search projects..." />
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="projects-grid">
+        <div v-for="project in paginatedProjects" :key="project.id" class="project-card">
+        <h3>{{ project.name }}</h3>
+        <p>{{ project.description }}</p>
+        <a :href="project.webAddress" target="_blank">{{ project.webAddress }}</a>
+        </div>
+    </div>
+
+    <div v-if="totalPages > 1" class="pagination">
+        <button :disabled="currentPage <= 1" @click="currentPage--">Vorige</button>
+        <span>Pagina {{ currentPage }} van {{ totalPages }}</span>
+        <button :disabled="currentPage >= totalPages" @click="currentPage++">Volgende</button>
+    </div>
+
+    <nav class="sidebar">
+        <ul>
+        <li><router-link to="/my-projects" class="myprojects">My Projects</router-link></li>
+        <li><router-link to="/add-project" class="addprojectbtn">Add Your Project</router-link></li>
+
+        </ul>
+    </nav>
+    <Footer />
 </template>
 
 <style scoped>
+
+.projects-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
 
 .projects-grid {
     display: grid;

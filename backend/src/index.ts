@@ -17,6 +17,8 @@ import toolRouter from "./routes/tool.routes.js";
 import { seedMachines } from "./seeds/machines.js";
 import authApiRouter from "./routes/auth.routes.js";
 import loanRouter from "./routes/loan.routes.js";
+import { seedTools } from './seeds/seedTools.js';
+import { seedProjects } from './seeds/seedProject.js';
 import { seedTools } from "./seeds/seedTools.js";
 import bookingRouter from "./routes/booking.routes.js";
 
@@ -35,6 +37,7 @@ AppDataSource.initialize()
     console.log("Database connected");
     await seedMachines();
     await seedTools();
+    await seedProjects();
 
     app.use((req: Request, res: Response, next: NextFunction) => {
       console.log(`Request: ${req.method} ${req.url}`);
