@@ -17,7 +17,7 @@ import toolRouter from "./routes/tool.routes.js";
 import { seedMachines } from "./seeds/machines.js";
 import authApiRouter from "./routes/auth.routes.js";
 import loanRouter from "./routes/loan.routes.js";
-import { seedProjects } from './seeds/seedProject.js';
+import { seedProjects } from "./seeds/seedProject.js";
 import { seedTools } from "./seeds/seedTools.js";
 import bookingRouter from "./routes/booking.routes.js";
 
