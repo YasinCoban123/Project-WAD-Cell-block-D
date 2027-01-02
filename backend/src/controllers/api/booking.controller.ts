@@ -5,6 +5,7 @@ import { hasConfirmedAttendance } from "../../utils/hasConfirmedAttendance.js";
 import { isMachineAvailable } from "../../utils/isMachineAvailable.js";
 import type { CreateBookingDto } from "../../dtos/createBookingDto.js";
 import { validateCreateBooking } from "../../dtos/createBookingDto.js";
+import { toBookingResponse } from "../../dtos/bookingResponseDto.js";
 
 const bookingRepository = AppDataSource.getRepository(Booking);
 
@@ -17,7 +18,7 @@ export async function getMachineBookings(req: Request, res: Response) {
     },
   });
 
-  return res.json(bookings);
+  return res.json(bookings.map(toBookingResponse));
 }
 
 export async function createBooking(req: Request, res: Response) {
@@ -68,5 +69,5 @@ export async function createBooking(req: Request, res: Response) {
 
   const savedBooking = await bookingRepository.save(booking);
 
-  return res.status(201).json(savedBooking);
+  return res.status(201).json(toBookingResponse(savedBooking));
 }
