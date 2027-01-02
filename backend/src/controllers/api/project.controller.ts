@@ -5,6 +5,15 @@ import type { CreateProjectDto } from "../../dtos/createProjectDto.js";
 import { validateCreateProject } from "../../dtos/createProjectDto.js";
 import { Like } from "typeorm";
 
+export const getProject = async (req: Request, res: Response) => {
+  const project = await AppDataSource.getRepository(Project).findOneBy({
+    id: Number(req.params.id),
+    status: "published",
+  });
+  if (!project) return res.status(404).json({ message: "Project not found" });
+  res.json(project);
+};
+
 export const getProjects = async (req: Request, res: Response) => {
   const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
   const like = Like(`%${search}%`);
@@ -57,14 +66,18 @@ export const createProject = async (req: Request, res: Response) => {
 
 export const updateProject = async (req: Request, res: Response) => {
   const data = AppDataSource.getRepository(Project);
-  const project = await data.findOne({
-    where: { id: Number(req.params.id) },
-    relations: { user: true },
+  const project = await data.findOneBy({
+  id: Number(req.params.id),
+  user: { id: req.user!.id },
   });
-    if (!project) return res.status(404).json({ message: "Project not found" });
-    if (project.user?.id !== req.user!.id) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+
+  if (!project) {
+    return res.status(404).json({ message: "Project not found" });
+  }
+
+  if (project.status === "published") {
+    return res.status(403).json({ message: "Published projects cannot be changed" });
+  }
 
   data.merge(project, req.body);
   res.json(await data.save(project));

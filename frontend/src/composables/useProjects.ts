@@ -16,6 +16,10 @@ export function useProjects() {
     projects.value = await request<ProjectType[]>(`${API_PATH}${query}`);
   };
 
+  const getProject = async (id: number) => {
+  return await request<ProjectType>(`${API_PATH}/${id}`);
+  };
+
 
   const fetchMyProjects = async () => {
     myProjects.value = await request<ProjectType[]>(`${API_PATH}/mine`);
@@ -27,7 +31,7 @@ export function useProjects() {
       method: 'POST',
       body: JSON.stringify(projectData),
     });
-    projects.value.push(saved);
+    if (saved.status === 'published') projects.value.push(saved);
     myProjects.value.push(saved);
   };
 
@@ -72,6 +76,7 @@ const cancelEdit = () => {
     myProjects,
     fetchMyProjects,
     fetchProjects,
+    getProject,
     addProject,
     deleteProjects,
     updateProjects,

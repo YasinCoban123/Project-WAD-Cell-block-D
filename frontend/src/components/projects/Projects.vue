@@ -55,6 +55,7 @@ onMounted(fetchProjects)
         <h3>{{ project.name }}</h3>
         <p>{{ project.description }}</p>
         <a :href="project.webAddress" target="_blank">{{ project.webAddress }}</a>
+        <h3><router-link :to="`/projects/${project.id}`">see more details about this project</router-link></h3>
         </div>
     </div>
 
@@ -92,9 +93,17 @@ onMounted(fetchProjects)
     border-radius: 8px;
     padding: 16px;
     margin: 0;
-    background-color: rgb(251, 145, 31);
-    box-shadow: 0 2px 4px rgb(251, 145, 31);
-    color: rgb(0, 5, 5);
+    background-color: white;
+    box-shadow: 0 2px 4px #3a5a40;
+    color: #3a5a40;
 }
+
+.project-card a {
+    text-align: right;
+    display: block;
+    color: blue;
+    text-decoration: none;
+}
+
 
 </style>

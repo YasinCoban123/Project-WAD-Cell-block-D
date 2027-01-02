@@ -12,6 +12,7 @@ import workat from "../components/WorkAt/workat.vue";
 import ToolLoaningForum from "@/components/ToolLoansWebPages/ToolLoaningForum.vue";
 import LoginPage from "../pages/LoginPage.vue";
 import RegistrationPage from "../pages/RegistrationPage.vue";
+import ProjectDetailPage from "../components/projects/ProjectDetail.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -56,6 +57,8 @@ const router = createRouter({
       path: "/MachineTime/:id",
       component: MachinePage,
     },
+    { path: '/projects/:id',
+      component: ProjectDetailPage },
     {
       path: "/WorkAt",
       component: workat,

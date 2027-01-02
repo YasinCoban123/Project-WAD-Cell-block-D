@@ -59,12 +59,11 @@ onMounted(fetchMyProjects);
 }
 
 .project-card {
-  border: 1px solid black;
-  border-radius: 8px;
+  border: 1px solid #3a5a40;
+  background-color: white;
+  border-radius: 10px;
   padding: 16px;
-  margin: 0;
-  background-color: rgb(251, 145, 31);
-  box-shadow: 0 2px 4px rgb(251, 145, 31);
-  color: rgb(0, 5, 5);
+  color: var(--blok-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 </style>
