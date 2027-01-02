@@ -4,6 +4,9 @@ import { Session } from "../../models/session.js";
 import { Attendance } from "../../models/attendance.js";
 import { hasConfirmedAttendance } from "../../utils/hasConfirmedAttendance.js";
 import { isMachineAvailable } from "../../utils/isMachineAvailable.js";
+import type { CreateSessionDto } from "../../dtos/createSessionDto.js";
+import { validateCreateSession } from "../../dtos/createSessionDto.js";
+import { toSessionResponse } from "../../dtos/sessionResponseDto.js";
 
 const sessionRepository = AppDataSource.getRepository(Session);
 const attendanceRepository = AppDataSource.getRepository(Attendance);
@@ -24,36 +27,28 @@ export async function getMachineSessions(req: Request, res: Response) {
       leader: { id: true, name: true },
     },
   });
-  return res.json(sessions);
+  return res.json(sessions.map(toSessionResponse));
 }
 
 export async function createSession(req: Request, res: Response) {
   const machine = res.locals.machine;
   const user = res.locals.user;
-  const date = req.body?.date;
-  const durationMinutes = req.body?.durationMinutes;
+
+  const validation = validateCreateSession(req.body);
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      error: validation.errors[0],
+    });
+  }
+
+  const dto: CreateSessionDto = req.body;
+
+  const sessionDate = new Date(dto.date);
 
   if (machine.status === "Out of service") {
     return res.status(409).json({
       error: "This machine is out of service.",
-    });
-  }
-
-  if (typeof date !== "string" || Number.isNaN(Date.parse(date))) {
-    return res.status(400).json({ error: "Invalid session date." });
-  }
-
-  const sessionDate = new Date(date);
-
-  if (sessionDate <= new Date()) {
-    return res.status(400).json({
-      error: "Session must be in the future.",
-    });
-  }
-
-  if (!Number.isSafeInteger(durationMinutes) || durationMinutes < 1) {
-    return res.status(400).json({
-      error: "Invalid session duration.",
     });
   }
 
@@ -68,7 +63,7 @@ export async function createSession(req: Request, res: Response) {
   }
 
   const sessionEnd = new Date(
-    sessionDate.getTime() + durationMinutes * 60 * 1000,
+    sessionDate.getTime() + dto.durationMinutes * 60 * 1000,
   );
 
   const available = await isMachineAvailable(
@@ -87,12 +82,26 @@ export async function createSession(req: Request, res: Response) {
     machine: { id: machine.id },
     leader: { id: user.id },
     date: sessionDate,
-    durationMinutes,
+    durationMinutes: dto.durationMinutes,
   });
 
   const savedSession = await sessionRepository.save(session);
-
-  return res.status(201).json(savedSession);
+  const createdSession = await sessionRepository.findOne({
+    where: { id: savedSession.id },
+    relations: { leader: true },
+    select: {
+      id: true,
+      date: true,
+      durationMinutes: true,
+      leader: { id: true, name: true },
+    },
+  });
+  if (!createdSession) {
+    return res.status(500).json({
+      error: "Could not retrieve created session.",
+    });
+  }
+  return res.status(201).json(toSessionResponse(createdSession));
 }
 
 export async function registerForSession(req: Request, res: Response) {
