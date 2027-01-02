@@ -6,6 +6,7 @@ import { hasConfirmedAttendance } from "../../utils/hasConfirmedAttendance.js";
 import { isMachineAvailable } from "../../utils/isMachineAvailable.js";
 import type { CreateSessionDto } from "../../dtos/createSessionDto.js";
 import { validateCreateSession } from "../../dtos/createSessionDto.js";
+import { toSessionResponse } from "../../dtos/sessionResponseDto.js";
 
 const sessionRepository = AppDataSource.getRepository(Session);
 const attendanceRepository = AppDataSource.getRepository(Attendance);
@@ -26,7 +27,7 @@ export async function getMachineSessions(req: Request, res: Response) {
       leader: { id: true, name: true },
     },
   });
-  return res.json(sessions);
+  return res.json(sessions.map(toSessionResponse));
 }
 
 export async function createSession(req: Request, res: Response) {
@@ -85,8 +86,22 @@ export async function createSession(req: Request, res: Response) {
   });
 
   const savedSession = await sessionRepository.save(session);
-
-  return res.status(201).json(savedSession);
+  const createdSession = await sessionRepository.findOne({
+    where: { id: savedSession.id },
+    relations: { leader: true },
+    select: {
+      id: true,
+      date: true,
+      durationMinutes: true,
+      leader: { id: true, name: true },
+    },
+  });
+  if (!createdSession) {
+    return res.status(500).json({
+      error: "Could not retrieve created session.",
+    });
+  }
+  return res.status(201).json(toSessionResponse(createdSession));
 }
 
 export async function registerForSession(req: Request, res: Response) {
