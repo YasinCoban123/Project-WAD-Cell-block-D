@@ -4,13 +4,15 @@ import { Machine } from "../../models/machine.js";
 import { initialMachines } from "../../seeds/machines.js";
 import type { CreateMachineDto } from "../../dtos/createMachineDto.js";
 import { validateCreateMachine } from "../../dtos/createMachineDto.js";
-const machineRepository = AppDataSource.getRepository(Machine);
 import type { UpdateMachineStatusDto } from "../../dtos/updateMachineStatusDto.js";
 import { validateUpdateMachineStatus } from "../../dtos/updateMachineStatusDto.js";
+import { toMachineResponse } from "../../dtos/machineResponseDto.js";
+
+const machineRepository = AppDataSource.getRepository(Machine);
 
 export async function getMachines(req: Request, res: Response) {
   const machines = await machineRepository.find();
-  res.json(machines);
+  return res.json(machines.map(toMachineResponse));
 }
 
 export async function createMachine(req: Request, res: Response) {
@@ -31,7 +33,7 @@ export async function createMachine(req: Request, res: Response) {
     image: dto.image ?? null,
   });
   const saved = await machineRepository.save(machine);
-  return res.status(201).json(saved);
+  return res.status(201).json(toMachineResponse(saved));
 }
 
 export async function updateMachineStatus(req: Request, res: Response) {
@@ -57,7 +59,7 @@ export async function updateMachineStatus(req: Request, res: Response) {
   machine.status = dto.status;
 
   const savedMachine = await machineRepository.save(machine);
-  return res.status(200).json(savedMachine);
+  return res.status(200).json(toMachineResponse(savedMachine));
 }
 
 export async function deleteMachine(req: Request, res: Response) {
